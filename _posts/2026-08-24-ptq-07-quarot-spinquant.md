@@ -197,6 +197,12 @@ $$H_4 x = \tfrac{1}{2}\begin{bmatrix}a+b+c+d\\ a+b-c-d\\ a-b+c-d\\ a-b-c+d\end{b
 
 左半部分的四条通道就是上面手算的 $$[a,b,c,d]$$ 两轮合并过程；右侧把复杂度账摊开——$$n=4096$$ 时蝶形次数比直接矩阵乘少三个数量级。
 
+下面这张是 Wikimedia Commons 上的**一般 Walsh–Hadamard 变换树状图**（8 维），可对照看蝶形结构如何随维度递归展开。注意它按 Walsh 顺序排列、与文中的 Sylvester 顺序（$$H_{2n}=H_2\otimes H_n$$）的通道次序不同：
+
+![8 维 Walsh–Hadamard 快速变换的树状蝶形结构图](/assets/img/quant/fast_walsh_hadamard_transform_8.svg)
+
+*图源：Watchduck (T. Piesk), [Fast Walsh–Hadamard transform 8](https://commons.wikimedia.org/wiki/File:Fast_walsh_hadamard_transform_8.svg)，许可 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)，未改动。此图为 8 维一般 WHT、Walsh 排序，与上文的 4 维 Sylvester 蝶形通道次序不同，仅作结构对照。*
+
 推广到一般 $$n=2^k$$：每轮 $$n/2$$ 个蝶形、共 $$k$$ 轮，复杂度 $$T(n)=2T(n/2)+O(n)=O(n\log n)$$。对比：
 
 - 直接矩阵乘 $$XH_n$$：$$O(n^2) \approx 1.7\times 10^7$$ 次（$$n=4096$$）

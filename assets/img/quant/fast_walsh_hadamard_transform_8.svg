@@ -1,0 +1,2207 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   width="21.22505cm"
+   height="21.616497cm"
+   viewBox="-3 -1 21.22505 21.616497"
+   version="1.1"
+   id="svg698"
+   sodipodi:docname="Fast_walsh_hadamard_transform_8.svg"
+   inkscape:version="0.92.3 (2405546, 2018-03-11)">
+   <!-- Source: https://commons.wikimedia.org/wiki/File:Fast_walsh_hadamard_transform_8.svg
+        Author: Watchduck (T. Piesk)
+        License: CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+        Unmodified copy; license metadata added for redistribution. -->
+  <metadata
+     id="metadata704">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title></dc:title>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <defs
+     id="defs702" />
+  <sodipodi:namedview
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1"
+     objecttolerance="10"
+     gridtolerance="10"
+     guidetolerance="10"
+     inkscape:pageopacity="0"
+     inkscape:pageshadow="2"
+     inkscape:window-width="3440"
+     inkscape:window-height="1378"
+     id="namedview700"
+     showgrid="false"
+     fit-margin-top="0"
+     fit-margin-left="0"
+     fit-margin-right="0"
+     fit-margin-bottom="0"
+     inkscape:zoom="1.4250719"
+     inkscape:cx="381.12283"
+     inkscape:cy="414.9105"
+     inkscape:window-x="0"
+     inkscape:window-y="34"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg698" />
+  <ellipse
+     style="fill:#e1e1e1"
+     cx="-1.0060582"
+     cy="4.5463328"
+     rx="1.6"
+     ry="5.1587501"
+     id="ellipse2" />
+  <ellipse
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="-1.0060582"
+     cy="4.5463328"
+     rx="1.6"
+     ry="5.1587501"
+     id="ellipse4" />
+  <ellipse
+     style="fill:#e1e1e1"
+     cx="9.4064417"
+     cy="15.058883"
+     rx="1.6"
+     ry="5.1587501"
+     id="ellipse6" />
+  <ellipse
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="9.4064417"
+     cy="15.058883"
+     rx="1.6"
+     ry="5.1587501"
+     id="ellipse8" />
+  <ellipse
+     style="fill:#e1e1e1"
+     cx="9.4064417"
+     cy="4.5413327"
+     rx="1.6"
+     ry="5.1587501"
+     id="ellipse10" />
+  <ellipse
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="9.4064417"
+     cy="4.5413327"
+     rx="1.6"
+     ry="5.1587501"
+     id="ellipse12" />
+  <ellipse
+     style="fill:#c1c1c1"
+     cx="9.4064417"
+     cy="7.2000828"
+     rx="1"
+     ry="2.3"
+     id="ellipse14" />
+  <ellipse
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="9.4064417"
+     cy="7.2000828"
+     rx="1"
+     ry="2.3"
+     id="ellipse16" />
+  <ellipse
+     style="fill:#c1c1c1"
+     cx="9.4064417"
+     cy="2.0000827"
+     rx="1"
+     ry="2.3"
+     id="ellipse18" />
+  <ellipse
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="9.4064417"
+     cy="2.0000827"
+     rx="1"
+     ry="2.3"
+     id="ellipse20" />
+  <ellipse
+     style="fill:#c1c1c1"
+     cx="14.606441"
+     cy="2.0000827"
+     rx="1"
+     ry="2.3"
+     id="ellipse22" />
+  <ellipse
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="14.606441"
+     cy="2.0000827"
+     rx="1"
+     ry="2.3"
+     id="ellipse24" />
+  <ellipse
+     style="fill:#c1c1c1"
+     cx="14.606441"
+     cy="7.2000828"
+     rx="1"
+     ry="2.3"
+     id="ellipse26" />
+  <ellipse
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="14.606441"
+     cy="7.2000828"
+     rx="1"
+     ry="2.3"
+     id="ellipse28" />
+  <circle
+     style="fill:#818181"
+     cx="17.206442"
+     cy="0.70008272"
+     id="ellipse30"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="17.206442"
+     cy="0.70008272"
+     id="ellipse32"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="17.206442"
+     cy="0.70008272"
+     id="ellipse34"
+     r="0.60000002" />
+  <circle
+     style="fill:#818181"
+     cx="14.606441"
+     cy="0.70008272"
+     id="ellipse36"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="14.606441"
+     cy="0.70008272"
+     id="ellipse38"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="14.606441"
+     cy="0.70008272"
+     id="ellipse40"
+     r="0.60000002" />
+  <circle
+     style="fill:#818181"
+     cx="17.206442"
+     cy="3.3000827"
+     id="ellipse42"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="17.206442"
+     cy="3.3000827"
+     id="ellipse44"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="17.206442"
+     cy="3.3000827"
+     id="ellipse46"
+     r="0.60000002" />
+  <circle
+     style="fill:#818181"
+     cx="14.606441"
+     cy="3.3000827"
+     id="ellipse48"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="14.606441"
+     cy="3.3000827"
+     id="ellipse50"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="14.606441"
+     cy="3.3000827"
+     id="ellipse52"
+     r="0.60000002" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="15.206441"
+     y1="0.70008272"
+     x2="16.119642"
+     y2="0.70008272"
+     id="line54" />
+  <polygon
+     style="fill:#00a100"
+     points="16.3132,1 16.1882,0.75 16.6882,1 16.1882,1.25 "
+     id="polygon56"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="16.3132,1 16.1882,0.75 16.6882,1 16.1882,1.25 "
+     id="polygon58"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="15.006441"
+     y1="2.9000828"
+     x2="16.438442"
+     y2="1.4680827"
+     id="line60" />
+  <polygon
+     style="fill:#00a100"
+     points="16.632,1.768 16.3668,1.67962 16.8971,1.50284 16.7204,2.03317 "
+     id="polygon62"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="16.632,1.768 16.3668,1.67962 16.8971,1.50284 16.7204,2.03317 "
+     id="polygon64"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     x1="15.206441"
+     y1="3.3000827"
+     x2="16.119642"
+     y2="3.3000827"
+     id="line66" />
+  <polygon
+     style="fill:#ff0000"
+     points="16.3132,3.6 16.1882,3.35 16.6882,3.6 16.1882,3.85 "
+     id="polygon68"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     points="16.3132,3.6 16.1882,3.35 16.6882,3.6 16.1882,3.85 "
+     id="polygon70"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="15.006441"
+     y1="1.1000826"
+     x2="16.438442"
+     y2="2.5320828"
+     id="line72" />
+  <polygon
+     style="fill:#00a100"
+     points="16.632,2.832 16.7204,2.56683 16.8971,3.09716 16.3668,2.92038 "
+     id="polygon74"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="16.632,2.832 16.7204,2.56683 16.8971,3.09716 16.3668,2.92038 "
+     id="polygon76"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="16.406443"
+     y1="0.30008274"
+     x2="16.406443"
+     y2="-0.099917293"
+     id="line78" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="16.206442"
+     y1="0.10008271"
+     x2="16.606441"
+     y2="0.10008271"
+     id="line80" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="17.006443"
+     y1="1.9000827"
+     x2="17.006443"
+     y2="1.5000826"
+     id="line82" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="16.806442"
+     y1="1.7000827"
+     x2="17.206442"
+     y2="1.7000827"
+     id="line84" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="17.006443"
+     y1="2.5000827"
+     x2="17.006443"
+     y2="2.1000829"
+     id="line86" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="16.806442"
+     y1="2.3000827"
+     x2="17.206442"
+     y2="2.3000827"
+     id="line88" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     x1="16.206442"
+     y1="3.9000826"
+     x2="16.606441"
+     y2="3.9000826"
+     id="line90" />
+  <circle
+     style="fill:#818181"
+     cx="17.206442"
+     cy="5.9000826"
+     id="ellipse92"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="17.206442"
+     cy="5.9000826"
+     id="ellipse94"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="17.206442"
+     cy="5.9000826"
+     id="ellipse96"
+     r="0.60000002" />
+  <circle
+     style="fill:#818181"
+     cx="14.606441"
+     cy="5.9000826"
+     id="ellipse98"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="14.606441"
+     cy="5.9000826"
+     id="ellipse100"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="14.606441"
+     cy="5.9000826"
+     id="ellipse102"
+     r="0.60000002" />
+  <circle
+     style="fill:#818181"
+     cx="17.206442"
+     cy="8.500083"
+     id="ellipse104"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="17.206442"
+     cy="8.500083"
+     id="ellipse106"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="17.206442"
+     cy="8.500083"
+     id="ellipse108"
+     r="0.60000002" />
+  <circle
+     style="fill:#818181"
+     cx="14.606441"
+     cy="8.500083"
+     id="ellipse110"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="14.606441"
+     cy="8.500083"
+     id="ellipse112"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="14.606441"
+     cy="8.500083"
+     id="ellipse114"
+     r="0.60000002" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="15.206441"
+     y1="5.9000826"
+     x2="16.119642"
+     y2="5.9000826"
+     id="line116" />
+  <polygon
+     style="fill:#00a100"
+     points="16.3132,6.2 16.1882,5.95 16.6882,6.2 16.1882,6.45 "
+     id="polygon118"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="16.3132,6.2 16.1882,5.95 16.6882,6.2 16.1882,6.45 "
+     id="polygon120"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="15.006441"
+     y1="8.1000824"
+     x2="16.438442"
+     y2="6.6680827"
+     id="line122" />
+  <polygon
+     style="fill:#00a100"
+     points="16.632,6.968 16.3668,6.87962 16.8971,6.70284 16.7204,7.23317 "
+     id="polygon124"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="16.632,6.968 16.3668,6.87962 16.8971,6.70284 16.7204,7.23317 "
+     id="polygon126"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     x1="15.206441"
+     y1="8.500083"
+     x2="16.119642"
+     y2="8.500083"
+     id="line128" />
+  <polygon
+     style="fill:#ff0000"
+     points="16.3132,8.8 16.1882,8.55 16.6882,8.8 16.1882,9.05 "
+     id="polygon130"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     points="16.3132,8.8 16.1882,8.55 16.6882,8.8 16.1882,9.05 "
+     id="polygon132"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="15.006441"
+     y1="6.3000827"
+     x2="16.438442"
+     y2="7.7320824"
+     id="line134" />
+  <polygon
+     style="fill:#00a100"
+     points="16.632,8.032 16.7204,7.76683 16.8971,8.29716 16.3668,8.12038 "
+     id="polygon136"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="16.632,8.032 16.7204,7.76683 16.8971,8.29716 16.3668,8.12038 "
+     id="polygon138"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="16.406443"
+     y1="5.500083"
+     x2="16.406443"
+     y2="5.1000829"
+     id="line140" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="16.206442"
+     y1="5.3000827"
+     x2="16.606441"
+     y2="5.3000827"
+     id="line142" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="17.006443"
+     y1="7.1000829"
+     x2="17.006443"
+     y2="6.7000828"
+     id="line144" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="16.806442"
+     y1="6.9000826"
+     x2="17.206442"
+     y2="6.9000826"
+     id="line146" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="17.006443"
+     y1="7.7000828"
+     x2="17.006443"
+     y2="7.3000827"
+     id="line148" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="16.806442"
+     y1="7.500083"
+     x2="17.206442"
+     y2="7.500083"
+     id="line150" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     x1="16.206442"
+     y1="9.1000824"
+     x2="16.606441"
+     y2="9.1000824"
+     id="line152" />
+  <circle
+     style="fill:#818181"
+     cx="9.4064417"
+     cy="0.70008272"
+     id="ellipse154"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="9.4064417"
+     cy="0.70008272"
+     id="ellipse156"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="9.4064417"
+     cy="0.70008272"
+     id="ellipse158"
+     r="0.60000002" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="10.006441"
+     y1="0.70008272"
+     x2="13.519641"
+     y2="0.70008272"
+     id="line160" />
+  <polygon
+     style="fill:#00a100"
+     points="13.7132,1 13.5882,0.75 14.0882,1 13.5882,1.25 "
+     id="polygon162"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="13.7132,1 13.5882,0.75 14.0882,1 13.5882,1.25 "
+     id="polygon164"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="13.806441"
+     y1="0.30008274"
+     x2="13.806441"
+     y2="-0.099917293"
+     id="line166" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="13.606441"
+     y1="0.10008271"
+     x2="14.006441"
+     y2="0.10008271"
+     id="line168" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="9.8064413"
+     y1="1.1000826"
+     x2="13.837741"
+     y2="5.1313529"
+     id="line170" />
+  <polygon
+     style="fill:#00a100"
+     points="14.0313,5.43127 14.1197,5.1661 14.2964,5.69643 13.7661,5.51966 "
+     id="polygon172"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="14.0313,5.43127 14.1197,5.1661 14.2964,5.69643 13.7661,5.51966 "
+     id="polygon174"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <circle
+     style="fill:#818181"
+     cx="9.4064417"
+     cy="3.3000827"
+     id="ellipse176"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="9.4064417"
+     cy="3.3000827"
+     id="ellipse178"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="9.4064417"
+     cy="3.3000827"
+     id="ellipse180"
+     r="0.60000002" />
+  <circle
+     style="fill:#818181"
+     cx="9.4064417"
+     cy="5.9000826"
+     id="ellipse182"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="9.4064417"
+     cy="5.9000826"
+     id="ellipse184"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="9.4064417"
+     cy="5.9000826"
+     id="ellipse186"
+     r="0.60000002" />
+  <circle
+     style="fill:#818181"
+     cx="9.4064417"
+     cy="8.500083"
+     id="ellipse188"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="9.4064417"
+     cy="8.500083"
+     id="ellipse190"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="9.4064417"
+     cy="8.500083"
+     id="ellipse192"
+     r="0.60000002" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="10.006441"
+     y1="3.3000827"
+     x2="13.519641"
+     y2="3.3000827"
+     id="line194" />
+  <polygon
+     style="fill:#00a100"
+     points="13.7132,3.6 13.5882,3.35 14.0882,3.6 13.5882,3.85 "
+     id="polygon196"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="13.7132,3.6 13.5882,3.35 14.0882,3.6 13.5882,3.85 "
+     id="polygon198"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="13.806441"
+     y1="2.9000828"
+     x2="13.806441"
+     y2="2.5000827"
+     id="line200" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="13.606441"
+     y1="2.7000828"
+     x2="14.006441"
+     y2="2.7000828"
+     id="line202" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="14.406442"
+     y1="5.1000829"
+     x2="14.406442"
+     y2="4.7000828"
+     id="line204" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="14.206441"
+     y1="4.9000826"
+     x2="14.606441"
+     y2="4.9000826"
+     id="line206" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="9.8064413"
+     y1="3.7000828"
+     x2="13.837741"
+     y2="7.7313528"
+     id="line208" />
+  <polygon
+     style="fill:#00a100"
+     points="14.0313,8.03127 14.1197,7.7661 14.2964,8.29643 13.7661,8.11966 "
+     id="polygon210"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="14.0313,8.03127 14.1197,7.7661 14.2964,8.29643 13.7661,8.11966 "
+     id="polygon212"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="14.406442"
+     y1="7.7000828"
+     x2="14.406442"
+     y2="7.3000827"
+     id="line214" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="14.206441"
+     y1="7.500083"
+     x2="14.606441"
+     y2="7.500083"
+     id="line216" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="9.8285418"
+     y1="5.477963"
+     x2="13.838441"
+     y2="1.4680827"
+     id="line218" />
+  <polygon
+     style="fill:#00a100"
+     points="14.032,1.768 13.7668,1.67961 14.2971,1.50284 14.1204,2.03317 "
+     id="polygon220"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="14.032,1.768 13.7668,1.67961 14.2971,1.50284 14.1204,2.03317 "
+     id="polygon222"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="14.406442"
+     y1="1.9000827"
+     x2="14.406442"
+     y2="1.5000826"
+     id="line224" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="14.206441"
+     y1="1.7000827"
+     x2="14.606441"
+     y2="1.7000827"
+     id="line226" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="9.8307409"
+     y1="8.0757427"
+     x2="13.837941"
+     y2="4.0686426"
+     id="line228" />
+  <polygon
+     style="fill:#00a100"
+     points="14.0315,4.36856 13.7663,4.28017 14.2966,4.1034 14.1199,4.63372 "
+     id="polygon230"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="14.0315,4.36856 13.7663,4.28017 14.2966,4.1034 14.1199,4.63372 "
+     id="polygon232"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="14.406442"
+     y1="4.500083"
+     x2="14.406442"
+     y2="4.1000829"
+     id="line234" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="14.206441"
+     y1="4.3000827"
+     x2="14.606441"
+     y2="4.3000827"
+     id="line236" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     x1="10.006441"
+     y1="8.500083"
+     x2="13.519641"
+     y2="8.500083"
+     id="line238" />
+  <polygon
+     style="fill:#ff0000"
+     points="13.7132,8.8 13.5882,8.55 14.0882,8.8 13.5882,9.05 "
+     id="polygon240"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     points="13.7132,8.8 13.5882,8.55 14.0882,8.8 13.5882,9.05 "
+     id="polygon242"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     x1="13.606441"
+     y1="9.1000824"
+     x2="14.006441"
+     y2="9.1000824"
+     id="line244" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     x1="10.006441"
+     y1="5.9000826"
+     x2="13.519641"
+     y2="5.9000826"
+     id="line246" />
+  <polygon
+     style="fill:#ff0000"
+     points="13.7132,6.2 13.5882,5.95 14.0882,6.2 13.5882,6.45 "
+     id="polygon248"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     points="13.7132,6.2 13.5882,5.95 14.0882,6.2 13.5882,6.45 "
+     id="polygon250"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     x1="13.606441"
+     y1="6.500083"
+     x2="14.006441"
+     y2="6.500083"
+     id="line252" />
+  <ellipse
+     style="fill:#c1c1c1"
+     cx="9.4064417"
+     cy="17.600082"
+     rx="1"
+     ry="2.3"
+     id="ellipse254" />
+  <ellipse
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="9.4064417"
+     cy="17.600082"
+     rx="1"
+     ry="2.3"
+     id="ellipse256" />
+  <ellipse
+     style="fill:#c1c1c1"
+     cx="9.4064417"
+     cy="12.400083"
+     rx="1"
+     ry="2.3"
+     id="ellipse258" />
+  <ellipse
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="9.4064417"
+     cy="12.400083"
+     rx="1"
+     ry="2.3"
+     id="ellipse260" />
+  <ellipse
+     style="fill:#c1c1c1"
+     cx="14.606441"
+     cy="12.400083"
+     rx="1"
+     ry="2.3"
+     id="ellipse262" />
+  <ellipse
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="14.606441"
+     cy="12.400083"
+     rx="1"
+     ry="2.3"
+     id="ellipse264" />
+  <ellipse
+     style="fill:#c1c1c1"
+     cx="14.606441"
+     cy="17.600082"
+     rx="1"
+     ry="2.3"
+     id="ellipse266" />
+  <ellipse
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="14.606441"
+     cy="17.600082"
+     rx="1"
+     ry="2.3"
+     id="ellipse268" />
+  <circle
+     style="fill:#818181"
+     cx="17.206442"
+     cy="11.100082"
+     id="ellipse270"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="17.206442"
+     cy="11.100082"
+     id="ellipse272"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="17.206442"
+     cy="11.100082"
+     id="ellipse274"
+     r="0.60000002" />
+  <circle
+     style="fill:#818181"
+     cx="14.606441"
+     cy="11.100082"
+     id="ellipse276"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="14.606441"
+     cy="11.100082"
+     id="ellipse278"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="14.606441"
+     cy="11.100082"
+     id="ellipse280"
+     r="0.60000002" />
+  <circle
+     style="fill:#818181"
+     cx="17.206442"
+     cy="13.700083"
+     id="ellipse282"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="17.206442"
+     cy="13.700083"
+     id="ellipse284"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="17.206442"
+     cy="13.700083"
+     id="ellipse286"
+     r="0.60000002" />
+  <circle
+     style="fill:#818181"
+     cx="14.606441"
+     cy="13.700083"
+     id="ellipse288"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="14.606441"
+     cy="13.700083"
+     id="ellipse290"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="14.606441"
+     cy="13.700083"
+     id="ellipse292"
+     r="0.60000002" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="15.206441"
+     y1="11.100082"
+     x2="16.119642"
+     y2="11.100082"
+     id="line294" />
+  <polygon
+     style="fill:#00a100"
+     points="16.3132,11.4 16.1882,11.15 16.6882,11.4 16.1882,11.65 "
+     id="polygon296"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="16.3132,11.4 16.1882,11.15 16.6882,11.4 16.1882,11.65 "
+     id="polygon298"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="15.006441"
+     y1="13.300083"
+     x2="16.438442"
+     y2="11.868083"
+     id="line300" />
+  <polygon
+     style="fill:#00a100"
+     points="16.632,12.168 16.3668,12.0796 16.8971,11.9029 16.7204,12.4332 "
+     id="polygon302"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="16.632,12.168 16.3668,12.0796 16.8971,11.9029 16.7204,12.4332 "
+     id="polygon304"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     x1="15.206441"
+     y1="13.700083"
+     x2="16.119642"
+     y2="13.700083"
+     id="line306" />
+  <polygon
+     style="fill:#ff0000"
+     points="16.3132,14 16.1882,13.75 16.6882,14 16.1882,14.25 "
+     id="polygon308"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     points="16.3132,14 16.1882,13.75 16.6882,14 16.1882,14.25 "
+     id="polygon310"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="15.006441"
+     y1="11.500083"
+     x2="16.438442"
+     y2="12.932083"
+     id="line312" />
+  <polygon
+     style="fill:#00a100"
+     points="16.632,13.232 16.7204,12.9668 16.8971,13.4971 16.3668,13.3204 "
+     id="polygon314"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="16.632,13.232 16.7204,12.9668 16.8971,13.4971 16.3668,13.3204 "
+     id="polygon316"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="16.406443"
+     y1="10.700083"
+     x2="16.406443"
+     y2="10.300083"
+     id="line318" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="16.206442"
+     y1="10.500083"
+     x2="16.606441"
+     y2="10.500083"
+     id="line320" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="17.006443"
+     y1="12.300083"
+     x2="17.006443"
+     y2="11.900083"
+     id="line322" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="16.806442"
+     y1="12.100082"
+     x2="17.206442"
+     y2="12.100082"
+     id="line324" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="17.006443"
+     y1="12.900083"
+     x2="17.006443"
+     y2="12.500083"
+     id="line326" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="16.806442"
+     y1="12.700083"
+     x2="17.206442"
+     y2="12.700083"
+     id="line328" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     x1="16.206442"
+     y1="14.300083"
+     x2="16.606441"
+     y2="14.300083"
+     id="line330" />
+  <circle
+     style="fill:#818181"
+     cx="17.206442"
+     cy="16.300083"
+     id="ellipse332"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="17.206442"
+     cy="16.300083"
+     id="ellipse334"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="17.206442"
+     cy="16.300083"
+     id="ellipse336"
+     r="0.60000002" />
+  <circle
+     style="fill:#818181"
+     cx="14.606441"
+     cy="16.300083"
+     id="ellipse338"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="14.606441"
+     cy="16.300083"
+     id="ellipse340"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="14.606441"
+     cy="16.300083"
+     id="ellipse342"
+     r="0.60000002" />
+  <circle
+     style="fill:#818181"
+     cx="17.206442"
+     cy="18.900084"
+     id="ellipse344"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="17.206442"
+     cy="18.900084"
+     id="ellipse346"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="17.206442"
+     cy="18.900084"
+     id="ellipse348"
+     r="0.60000002" />
+  <circle
+     style="fill:#818181"
+     cx="14.606441"
+     cy="18.900084"
+     id="ellipse350"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="14.606441"
+     cy="18.900084"
+     id="ellipse352"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="14.606441"
+     cy="18.900084"
+     id="ellipse354"
+     r="0.60000002" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="15.206441"
+     y1="16.300083"
+     x2="16.119642"
+     y2="16.300083"
+     id="line356" />
+  <polygon
+     style="fill:#00a100"
+     points="16.3132,16.6 16.1882,16.35 16.6882,16.6 16.1882,16.85 "
+     id="polygon358"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="16.3132,16.6 16.1882,16.35 16.6882,16.6 16.1882,16.85 "
+     id="polygon360"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="15.006441"
+     y1="18.500082"
+     x2="16.438442"
+     y2="17.068083"
+     id="line362" />
+  <polygon
+     style="fill:#00a100"
+     points="16.632,17.368 16.3668,17.2796 16.8971,17.1029 16.7204,17.6332 "
+     id="polygon364"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="16.632,17.368 16.3668,17.2796 16.8971,17.1029 16.7204,17.6332 "
+     id="polygon366"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     x1="15.206441"
+     y1="18.900084"
+     x2="16.119642"
+     y2="18.900084"
+     id="line368" />
+  <polygon
+     style="fill:#ff0000"
+     points="16.3132,19.2 16.1882,18.95 16.6882,19.2 16.1882,19.45 "
+     id="polygon370"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     points="16.3132,19.2 16.1882,18.95 16.6882,19.2 16.1882,19.45 "
+     id="polygon372"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="15.006441"
+     y1="16.700083"
+     x2="16.438442"
+     y2="18.132082"
+     id="line374" />
+  <polygon
+     style="fill:#00a100"
+     points="16.632,18.432 16.7204,18.1668 16.8971,18.6971 16.3668,18.5204 "
+     id="polygon376"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="16.632,18.432 16.7204,18.1668 16.8971,18.6971 16.3668,18.5204 "
+     id="polygon378"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="16.406443"
+     y1="15.900084"
+     x2="16.406443"
+     y2="15.500083"
+     id="line380" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="16.206442"
+     y1="15.700083"
+     x2="16.606441"
+     y2="15.700083"
+     id="line382" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="17.006443"
+     y1="17.500082"
+     x2="17.006443"
+     y2="17.100082"
+     id="line384" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="16.806442"
+     y1="17.300083"
+     x2="17.206442"
+     y2="17.300083"
+     id="line386" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="17.006443"
+     y1="18.100082"
+     x2="17.006443"
+     y2="17.700083"
+     id="line388" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="16.806442"
+     y1="17.900084"
+     x2="17.206442"
+     y2="17.900084"
+     id="line390" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     x1="16.206442"
+     y1="19.500082"
+     x2="16.606441"
+     y2="19.500082"
+     id="line392" />
+  <circle
+     style="fill:#818181"
+     cx="9.4064417"
+     cy="11.100082"
+     id="ellipse394"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="9.4064417"
+     cy="11.100082"
+     id="ellipse396"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="9.4064417"
+     cy="11.100082"
+     id="ellipse398"
+     r="0.60000002" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="10.006441"
+     y1="11.100082"
+     x2="13.519641"
+     y2="11.100082"
+     id="line400" />
+  <polygon
+     style="fill:#00a100"
+     points="13.7132,11.4 13.5882,11.15 14.0882,11.4 13.5882,11.65 "
+     id="polygon402"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="13.7132,11.4 13.5882,11.15 14.0882,11.4 13.5882,11.65 "
+     id="polygon404"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="13.806441"
+     y1="10.700083"
+     x2="13.806441"
+     y2="10.300083"
+     id="line406" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="13.606441"
+     y1="10.500083"
+     x2="14.006441"
+     y2="10.500083"
+     id="line408" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="9.8064413"
+     y1="11.500083"
+     x2="13.837741"
+     y2="15.531383"
+     id="line410" />
+  <polygon
+     style="fill:#00a100"
+     points="14.0313,15.8313 14.1197,15.5661 14.2964,16.0964 13.7661,15.9197 "
+     id="polygon412"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="14.0313,15.8313 14.1197,15.5661 14.2964,16.0964 13.7661,15.9197 "
+     id="polygon414"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <circle
+     style="fill:#818181"
+     cx="9.4064417"
+     cy="13.700083"
+     id="ellipse416"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="9.4064417"
+     cy="13.700083"
+     id="ellipse418"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="9.4064417"
+     cy="13.700083"
+     id="ellipse420"
+     r="0.60000002" />
+  <circle
+     style="fill:#818181"
+     cx="9.4064417"
+     cy="16.300083"
+     id="ellipse422"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="9.4064417"
+     cy="16.300083"
+     id="ellipse424"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="9.4064417"
+     cy="16.300083"
+     id="ellipse426"
+     r="0.60000002" />
+  <circle
+     style="fill:#818181"
+     cx="9.4064417"
+     cy="18.900084"
+     id="ellipse428"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="9.4064417"
+     cy="18.900084"
+     id="ellipse430"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="9.4064417"
+     cy="18.900084"
+     id="ellipse432"
+     r="0.60000002" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="10.006441"
+     y1="13.700083"
+     x2="13.519641"
+     y2="13.700083"
+     id="line434" />
+  <polygon
+     style="fill:#00a100"
+     points="13.7132,14 13.5882,13.75 14.0882,14 13.5882,14.25 "
+     id="polygon436"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="13.7132,14 13.5882,13.75 14.0882,14 13.5882,14.25 "
+     id="polygon438"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="13.806441"
+     y1="13.300083"
+     x2="13.806441"
+     y2="12.900083"
+     id="line440" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="13.606441"
+     y1="13.100082"
+     x2="14.006441"
+     y2="13.100082"
+     id="line442" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="14.406442"
+     y1="15.500083"
+     x2="14.406442"
+     y2="15.100082"
+     id="line444" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="14.206441"
+     y1="15.300083"
+     x2="14.606441"
+     y2="15.300083"
+     id="line446" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="9.8064413"
+     y1="14.100082"
+     x2="13.837741"
+     y2="18.131382"
+     id="line448" />
+  <polygon
+     style="fill:#00a100"
+     points="14.0313,18.4313 14.1197,18.1661 14.2964,18.6964 13.7661,18.5197 "
+     id="polygon450"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="14.0313,18.4313 14.1197,18.1661 14.2964,18.6964 13.7661,18.5197 "
+     id="polygon452"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="14.406442"
+     y1="18.100082"
+     x2="14.406442"
+     y2="17.700083"
+     id="line454" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="14.206441"
+     y1="17.900084"
+     x2="14.606441"
+     y2="17.900084"
+     id="line456" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="9.8285418"
+     y1="15.877983"
+     x2="13.838441"
+     y2="11.868083"
+     id="line458" />
+  <polygon
+     style="fill:#00a100"
+     points="14.032,12.168 13.7668,12.0796 14.2971,11.9029 14.1204,12.4332 "
+     id="polygon460"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="14.032,12.168 13.7668,12.0796 14.2971,11.9029 14.1204,12.4332 "
+     id="polygon462"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="14.406442"
+     y1="12.300083"
+     x2="14.406442"
+     y2="11.900083"
+     id="line464" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="14.206441"
+     y1="12.100082"
+     x2="14.606441"
+     y2="12.100082"
+     id="line466" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="9.8307409"
+     y1="18.475782"
+     x2="13.837941"
+     y2="14.468583"
+     id="line468" />
+  <polygon
+     style="fill:#00a100"
+     points="14.0315,14.7685 13.7663,14.6801 14.2966,14.5034 14.1199,15.0337 "
+     id="polygon470"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="14.0315,14.7685 13.7663,14.6801 14.2966,14.5034 14.1199,15.0337 "
+     id="polygon472"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="14.406442"
+     y1="14.900083"
+     x2="14.406442"
+     y2="14.500083"
+     id="line474" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="14.206441"
+     y1="14.700083"
+     x2="14.606441"
+     y2="14.700083"
+     id="line476" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     x1="10.006441"
+     y1="18.900084"
+     x2="13.519641"
+     y2="18.900084"
+     id="line478" />
+  <polygon
+     style="fill:#ff0000"
+     points="13.7132,19.2 13.5882,18.95 14.0882,19.2 13.5882,19.45 "
+     id="polygon480"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     points="13.7132,19.2 13.5882,18.95 14.0882,19.2 13.5882,19.45 "
+     id="polygon482"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     x1="13.606441"
+     y1="19.500082"
+     x2="14.006441"
+     y2="19.500082"
+     id="line484" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     x1="10.006441"
+     y1="16.300083"
+     x2="13.519641"
+     y2="16.300083"
+     id="line486" />
+  <polygon
+     style="fill:#ff0000"
+     points="13.7132,16.6 13.5882,16.35 14.0882,16.6 13.5882,16.85 "
+     id="polygon488"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     points="13.7132,16.6 13.5882,16.35 14.0882,16.6 13.5882,16.85 "
+     id="polygon490"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     x1="13.606441"
+     y1="16.900084"
+     x2="14.006441"
+     y2="16.900084"
+     id="line492" />
+  <circle
+     style="fill:#818181"
+     cx="-0.99355823"
+     cy="0.70008272"
+     id="ellipse494"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="-0.99355823"
+     cy="0.70008272"
+     id="ellipse496"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="-0.99355823"
+     cy="0.70008272"
+     id="ellipse498"
+     r="0.60000002" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="-0.39355823"
+     y1="0.70008272"
+     x2="8.3196411"
+     y2="0.70008272"
+     id="line500" />
+  <polygon
+     style="fill:#00a100"
+     points="8.5132,1 8.3882,0.75 8.8882,1 8.3882,1.25 "
+     id="polygon502"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="8.5132,1 8.3882,0.75 8.8882,1 8.3882,1.25 "
+     id="polygon504"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="8.6064415"
+     y1="0.30008274"
+     x2="8.6064415"
+     y2="-0.099917293"
+     id="line506" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="8.4064417"
+     y1="0.10008271"
+     x2="8.8064413"
+     y2="0.10008271"
+     id="line508" />
+  <circle
+     style="fill:#818181"
+     cx="-0.99355823"
+     cy="3.3000827"
+     id="ellipse510"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="-0.99355823"
+     cy="3.3000827"
+     id="ellipse512"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="-0.99355823"
+     cy="3.3000827"
+     id="ellipse514"
+     r="0.60000002" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="-0.39355823"
+     y1="3.3000827"
+     x2="8.3196411"
+     y2="3.3000827"
+     id="line516" />
+  <polygon
+     style="fill:#00a100"
+     points="8.5132,3.6 8.3882,3.35 8.8882,3.6 8.3882,3.85 "
+     id="polygon518"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="8.5132,3.6 8.3882,3.35 8.8882,3.6 8.3882,3.85 "
+     id="polygon520"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="8.6064415"
+     y1="2.9000828"
+     x2="8.6064415"
+     y2="2.5000827"
+     id="line522" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="8.4064417"
+     y1="2.7000828"
+     x2="8.8064413"
+     y2="2.7000828"
+     id="line524" />
+  <circle
+     style="fill:#818181"
+     cx="-0.99355823"
+     cy="5.9000826"
+     id="ellipse526"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="-0.99355823"
+     cy="5.9000826"
+     id="ellipse528"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="-0.99355823"
+     cy="5.9000826"
+     id="ellipse530"
+     r="0.60000002" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="-0.39355823"
+     y1="5.9000826"
+     x2="8.3196411"
+     y2="5.9000826"
+     id="line532" />
+  <polygon
+     style="fill:#00a100"
+     points="8.5132,6.2 8.3882,5.95 8.8882,6.2 8.3882,6.45 "
+     id="polygon534"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="8.5132,6.2 8.3882,5.95 8.8882,6.2 8.3882,6.45 "
+     id="polygon536"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="8.6064415"
+     y1="5.500083"
+     x2="8.6064415"
+     y2="5.1000829"
+     id="line538" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="8.4064417"
+     y1="5.3000827"
+     x2="8.8064413"
+     y2="5.3000827"
+     id="line540" />
+  <circle
+     style="fill:#818181"
+     cx="-0.99355823"
+     cy="8.500083"
+     id="ellipse542"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="-0.99355823"
+     cy="8.500083"
+     id="ellipse544"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="-0.99355823"
+     cy="8.500083"
+     id="ellipse546"
+     r="0.60000002" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="-0.39355823"
+     y1="8.500083"
+     x2="8.3196411"
+     y2="8.500083"
+     id="line548" />
+  <polygon
+     style="fill:#00a100"
+     points="8.5132,8.8 8.3882,8.55 8.8882,8.8 8.3882,9.05 "
+     id="polygon550"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="8.5132,8.8 8.3882,8.55 8.8882,8.8 8.3882,9.05 "
+     id="polygon552"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="8.6064415"
+     y1="8.1000824"
+     x2="8.6064415"
+     y2="7.7000828"
+     id="line554" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="8.4064417"
+     y1="7.9000826"
+     x2="8.8064413"
+     y2="7.9000826"
+     id="line556" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="-0.59355825"
+     y1="1.1000826"
+     x2="8.662221"
+     y2="10.355883"
+     id="line558" />
+  <polygon
+     style="fill:#00a100"
+     points="8.85578,10.6558 8.94417,10.3906 9.12094,10.9209 8.59061,10.7442 "
+     id="polygon560"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="8.85578,10.6558 8.94417,10.3906 9.12094,10.9209 8.59061,10.7442 "
+     id="polygon562"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="9.2064409"
+     y1="10.300083"
+     x2="9.2064409"
+     y2="9.9000826"
+     id="line564" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="9.0064411"
+     y1="10.100082"
+     x2="9.4064417"
+     y2="10.100082"
+     id="line566" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="-0.59355825"
+     y1="3.7000828"
+     x2="8.662221"
+     y2="12.955883"
+     id="line568" />
+  <polygon
+     style="fill:#00a100"
+     points="8.85578,13.2558 8.94417,12.9906 9.12094,13.5209 8.59061,13.3442 "
+     id="polygon570"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="8.85578,13.2558 8.94417,12.9906 9.12094,13.5209 8.59061,13.3442 "
+     id="polygon572"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="9.2064409"
+     y1="12.900083"
+     x2="9.2064409"
+     y2="12.500083"
+     id="line574" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="9.0064411"
+     y1="12.700083"
+     x2="9.4064417"
+     y2="12.700083"
+     id="line576" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="-0.59355825"
+     y1="6.3000827"
+     x2="8.662221"
+     y2="15.555882"
+     id="line578" />
+  <polygon
+     style="fill:#00a100"
+     points="8.85578,15.8558 8.94417,15.5906 9.12094,16.1209 8.59061,15.9442 "
+     id="polygon580"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="8.85578,15.8558 8.94417,15.5906 9.12094,16.1209 8.59061,15.9442 "
+     id="polygon582"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="9.2064409"
+     y1="15.500083"
+     x2="9.2064409"
+     y2="15.100082"
+     id="line584" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="9.0064411"
+     y1="15.300083"
+     x2="9.4064417"
+     y2="15.300083"
+     id="line586" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="-0.59355825"
+     y1="8.9000826"
+     x2="8.662221"
+     y2="18.155882"
+     id="line588" />
+  <polygon
+     style="fill:#00a100"
+     points="8.85578,18.4558 8.94417,18.1906 9.12094,18.7209 8.59061,18.5442 "
+     id="polygon590"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="8.85578,18.4558 8.94417,18.1906 9.12094,18.7209 8.59061,18.5442 "
+     id="polygon592"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="9.2064409"
+     y1="18.100082"
+     x2="9.2064409"
+     y2="17.700083"
+     id="line594" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="9.0064411"
+     y1="17.900084"
+     x2="9.4064417"
+     y2="17.900084"
+     id="line596" />
+  <ellipse
+     style="fill:#e1e1e1"
+     cx="-0.99355823"
+     cy="15.058783"
+     rx="1.6"
+     ry="5.1587501"
+     id="ellipse598" />
+  <ellipse
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="-0.99355823"
+     cy="15.058783"
+     rx="1.6"
+     ry="5.1587501"
+     id="ellipse600" />
+  <circle
+     style="fill:#818181"
+     cx="-0.99355823"
+     cy="11.100082"
+     id="ellipse602"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="-0.99355823"
+     cy="11.100082"
+     id="ellipse604"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="-0.99355823"
+     cy="11.100082"
+     id="ellipse606"
+     r="0.60000002" />
+  <circle
+     style="fill:#818181"
+     cx="-0.99355823"
+     cy="13.700083"
+     id="ellipse608"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="-0.99355823"
+     cy="13.700083"
+     id="ellipse610"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="-0.99355823"
+     cy="13.700083"
+     id="ellipse612"
+     r="0.60000002" />
+  <circle
+     style="fill:#818181"
+     cx="-0.99355823"
+     cy="16.300083"
+     id="ellipse614"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="-0.99355823"
+     cy="16.300083"
+     id="ellipse616"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="-0.99355823"
+     cy="16.300083"
+     id="ellipse618"
+     r="0.60000002" />
+  <circle
+     style="fill:#818181"
+     cx="-0.99355823"
+     cy="18.900084"
+     id="ellipse620"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="-0.99355823"
+     cy="18.900084"
+     id="ellipse622"
+     r="0.60000002" />
+  <circle
+     style="fill:none;fill-opacity:0;stroke:#000000;stroke-width:0.001"
+     cx="-0.99355823"
+     cy="18.900084"
+     id="ellipse624"
+     r="0.60000002" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     x1="-0.39355823"
+     y1="11.100082"
+     x2="8.3196411"
+     y2="11.100082"
+     id="line626" />
+  <polygon
+     style="fill:#ff0000"
+     points="8.5132,11.4 8.3882,11.15 8.8882,11.4 8.3882,11.65 "
+     id="polygon628"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     points="8.5132,11.4 8.3882,11.15 8.8882,11.4 8.3882,11.65 "
+     id="polygon630"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     x1="8.4064417"
+     y1="11.700083"
+     x2="8.8064413"
+     y2="11.700083"
+     id="line632" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     x1="-0.39355823"
+     y1="13.700083"
+     x2="8.3196411"
+     y2="13.700083"
+     id="line634" />
+  <polygon
+     style="fill:#ff0000"
+     points="8.5132,14 8.3882,13.75 8.8882,14 8.3882,14.25 "
+     id="polygon636"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     points="8.5132,14 8.3882,13.75 8.8882,14 8.3882,14.25 "
+     id="polygon638"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     x1="8.4064417"
+     y1="14.300083"
+     x2="8.8064413"
+     y2="14.300083"
+     id="line640" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     x1="-0.39355823"
+     y1="16.300083"
+     x2="8.3196411"
+     y2="16.300083"
+     id="line642" />
+  <polygon
+     style="fill:#ff0000"
+     points="8.5132,16.6 8.3882,16.35 8.8882,16.6 8.3882,16.85 "
+     id="polygon644"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     points="8.5132,16.6 8.3882,16.35 8.8882,16.6 8.3882,16.85 "
+     id="polygon646"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     x1="8.4064417"
+     y1="16.900084"
+     x2="8.8064413"
+     y2="16.900084"
+     id="line648" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     x1="-0.39355823"
+     y1="18.900084"
+     x2="8.3196411"
+     y2="18.900084"
+     id="line650" />
+  <polygon
+     style="fill:#ff0000"
+     points="8.5132,19.2 8.3882,18.95 8.8882,19.2 8.3882,19.45 "
+     id="polygon652"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     points="8.5132,19.2 8.3882,18.95 8.8882,19.2 8.3882,19.45 "
+     id="polygon654"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#ff0000;stroke-width:0.1"
+     x1="8.4064417"
+     y1="19.500082"
+     x2="8.8064413"
+     y2="19.500082"
+     id="line656" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="-0.59355825"
+     y1="18.500082"
+     x2="8.662221"
+     y2="9.2443027"
+     id="line658" />
+  <polygon
+     style="fill:#00a100"
+     points="8.85578,9.54422 8.59061,9.45583 9.12094,9.27906 8.94417,9.80939 "
+     id="polygon660"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="8.85578,9.54422 8.59061,9.45583 9.12094,9.27906 8.94417,9.80939 "
+     id="polygon662"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="9.2064409"
+     y1="9.7000828"
+     x2="9.2064409"
+     y2="9.3000832"
+     id="line664" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="9.0064411"
+     y1="9.500083"
+     x2="9.4064417"
+     y2="9.500083"
+     id="line666" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="-0.59355825"
+     y1="15.900084"
+     x2="8.662221"
+     y2="6.6443028"
+     id="line668" />
+  <polygon
+     style="fill:#00a100"
+     points="8.85578,6.94422 8.59061,6.85583 9.12094,6.67906 8.94417,7.20939 "
+     id="polygon670"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="8.85578,6.94422 8.59061,6.85583 9.12094,6.67906 8.94417,7.20939 "
+     id="polygon672"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="9.2064409"
+     y1="7.1000829"
+     x2="9.2064409"
+     y2="6.7000828"
+     id="line674" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="9.0064411"
+     y1="6.9000826"
+     x2="9.4064417"
+     y2="6.9000826"
+     id="line676" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="-0.59355825"
+     y1="13.300083"
+     x2="8.662221"
+     y2="4.0443029"
+     id="line678" />
+  <polygon
+     style="fill:#00a100"
+     points="8.85578,4.34422 8.59061,4.25583 9.12094,4.07906 8.94417,4.60939 "
+     id="polygon680"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="8.85578,4.34422 8.59061,4.25583 9.12094,4.07906 8.94417,4.60939 "
+     id="polygon682"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="9.2064409"
+     y1="4.500083"
+     x2="9.2064409"
+     y2="4.1000829"
+     id="line684" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="9.0064411"
+     y1="4.3000827"
+     x2="9.4064417"
+     y2="4.3000827"
+     id="line686" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="-0.59355825"
+     y1="10.700083"
+     x2="8.662221"
+     y2="1.4443027"
+     id="line688" />
+  <polygon
+     style="fill:#00a100"
+     points="8.85578,1.74422 8.59061,1.65583 9.12094,1.47906 8.94417,2.00939 "
+     id="polygon690"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <polygon
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     points="8.85578,1.74422 8.59061,1.65583 9.12094,1.47906 8.94417,2.00939 "
+     id="polygon692"
+     transform="translate(-0.19355823,-0.2999173)" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="9.2064409"
+     y1="1.9000827"
+     x2="9.2064409"
+     y2="1.5000826"
+     id="line694" />
+  <line
+     style="fill:none;fill-opacity:0;stroke:#00a100;stroke-width:0.1"
+     x1="9.0064411"
+     y1="1.7000827"
+     x2="9.4064417"
+     y2="1.7000827"
+     id="line696" />
+</svg>
