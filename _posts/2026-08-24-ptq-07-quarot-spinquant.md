@@ -193,7 +193,7 @@ $$H_4 x = \tfrac{1}{2}\begin{bmatrix}a+b+c+d\\ a+b-c-d\\ a-b+c-d\\ a-b-c+d\end{b
 
 ![4 维 Hadamard 变换的蝶形计算：两轮加减与归一化，对比直接矩阵乘的运算量](/assets/img/quant/fig2_fht_butterfly.svg)
 
-*图：自绘。蝶形结构对照 [Walsh–Hadamard 变换](https://commons.wikimedia.org/wiki/File:Fast_walsh_hadamard_transform_8.svg)（CC BY-SA 3.0，未搬用原图）与 [arXiv:2404.00456](https://arxiv.org/abs/2404.00456) §2.2；生成脚本见[配套实验](https://github.com/lrypcy/ipynbs/tree/1ea9267/experiments/quantization/quarot_spinquant_rotation)。*
+*图：自绘。蝶形结构对照 [Walsh–Hadamard 变换图](https://commons.wikimedia.org/wiki/File:Fast_walsh_hadamard_transform_8.svg)（CC BY-SA 3.0，未搬用原图）与 [arXiv:2404.00456](https://arxiv.org/abs/2404.00456) §2.2；另可参考 [FWHT 快速算法图解](https://wlouyang.github.io/FWHT.htm)（许可未明示，仅给链接）；生成脚本见[配套实验](https://github.com/lrypcy/ipynbs/tree/1ea9267/experiments/quantization/quarot_spinquant_rotation)。*
 
 左半部分的四条通道就是上面手算的 $$[a,b,c,d]$$ 两轮合并过程；右侧把复杂度账摊开——$$n=4096$$ 时蝶形次数比直接矩阵乘少三个数量级。
 
@@ -217,7 +217,7 @@ QuaRot 的旋转计划（每 block 三处）：
 
 ![QuaRot 一个 transformer block 内的旋转布局：三处在线 FHT 与在线/离线吸收的权重投影](/assets/img/quant/fig1_quarot_rotation_layout.svg)
 
-*图：自绘。结构对照 [arXiv:2404.00456](https://arxiv.org/abs/2404.00456) §3 Figure 1（许可 nonexclusive-distrib，未搬用原图）；生成脚本见[配套实验](https://github.com/lrypcy/ipynbs/tree/1ea9267/experiments/quantization/quarot_spinquant_rotation)。*
+*图：自绘。结构对照 [arXiv:2404.00456](https://arxiv.org/abs/2404.00456) §3 Figure 1（许可 nonexclusive-distrib，未搬用原图）；另可参考 [AMD Quark 旋转预处理文档](https://quark.docs.amd.com/latest/pytorch/tutorial_rotation.html) 的 R1–R4 布局与 [QuaRot/SpinQuant 旋转布局图解](https://chenghuawang.github.io/keep-moving-forward/papers/quant_quarot_spinquant/)（两者未明示图片许可，仅给链接）；生成脚本见[配套实验](https://github.com/lrypcy/ipynbs/tree/1ea9267/experiments/quantization/quarot_spinquant_rotation)。*
 
 红色框是在线旋转（必须实时算），蓝色框是离线吸收进权重（推理零成本）。一次输入旋转就同时服务 Q/K/V 与 up/gate 五个量化 matmul，这是旋转方法的高明之处。
 
@@ -272,7 +272,7 @@ KV cache 是长上下文推理的显存瓶颈：历史 token 的 key/value 必�
 - **Key**：对 K、Q 施加同一个旋转 $$R$$（$$K'=KR$$、$$Q'=QR$$），则 $$Q'K'^{\mathsf{T}}=QRR^{\mathsf{T}}K^{\mathsf{T}}=QK^{\mathsf{T}}$$，attention score 不变——与 §2.1.1 同一个内积不变性。K 可以在旋转空间中存储与量化。
 - **Value**：设 $$V'=VR$$、$$O'=PV'=POR$$（$$P$$ 为 softmax 概率）。把输出投影改成 $$W_O'=R^{\mathsf{T}}W_O$$，则 $$O'W_O'=ORR^{\mathsf{T}}W_O=OW_O$$，最终输出不变。
 
-两类 KV outlier 的来源不同、对策也不同：K 的 outlier 与 RoPE、注意力对数有关，V 的 outlier 分布在通道维度；旋转对二者都做坐标混合，但 K 侧靠 Q 的配套旋转、V 侧靠 $$W_O$$ 的逆旋转来保持等价。**K、V 不能各自独立旋转而不管补偿**——那会直接改变 attention 的输出。这也是为什么 W4A4KV4 需要把 $$R_4$$ 放在在线位置（K/V 写入 cache 前旋转、读出后在 score 或 $$W_O$$ 处补偿），而不是简单地在量化器前加一个矩阵。
+两类 KV outlier 的来源不同、对策也不同：K 的 outlier 与 RoPE、注意力对数有关，V 的 outlier 分布在通道维度；旋转对二者都做坐标混合，但 K 侧靠 Q 的配套旋转、V 侧靠 $$W_O$$ 的逆旋转来保持等价。**K、V 不能各自独立旋转而不管补偿**——那会直接改变 attention 的输出。这也是为什么 W4A4KV4 需要把 $$R_4$$ 放在在线位置（K/V 写入 cache 前旋转、读出后在 score 或 $$W_O$$ 处补偿），而不是简单地在量化器前加一个矩阵。KV cache 量化在整个推理链路中的位置，可参见 [SqueezeBits 的图解](https://blog.squeezebits.com/vllm-vs-tensorrtllm-8-kv-cache-quantization-35079) Figure 1（未明示图片许可，仅给链接）。
 
 ## 2.7 为什么不直接做 PCA / 白化？
 
@@ -304,9 +304,12 @@ $$\min_{Q}\;\; \mathcal{L}_{\text{quant}}(Q) \;=\; \mathbb{E}_{x\in\mathcal{D}_{
 
 先厘清一个容易混淆的点：SpinQuant **只优化能吸收进权重、不增加推理成本的旋转**。论文定义了 4 个旋转矩阵 $$R_1,\ldots,R_4$$（[arXiv:2405.16406](https://arxiv.org/abs/2405.16406) §3、Figure 1）：
 
-- $$R_1$$：残差流上的旋转（跨层共享），可吸收进后续权重；
-- $$R_2$$：attention 的 value–out-projection 对旋转（head-wise），可吸收；
-- $$R_3$$、$$R_4$$：MLP 内部与 KV cache 的**在线**旋转——论文**保留它们为 Hadamard**，不学习，因为在线执行必须走 FHT。
+- $$R_1$$：残差流上的旋转（跨层共享），作用在 Q/K/V 投影与 MLP 第一个投影的输入，离线吸收进后续权重；
+- $$R_2$$：attention 的 value–out-projection 对旋转，**head-wise**（维度是 $$d_{\mathrm{head}}$$ 而非 $$d$$），可离线吸收——这个 head-wise 设计对张量并行更友好（[AMD Quark 文档](https://quark.docs.amd.com/latest/pytorch/tutorial_rotation.html)、[实现解读](https://blog.csdn.net/weixin_42437114/article/details/139296519)）；
+- $$R_3$$：attention 的 Q/K 旋转，**仅在量化 KV cache 时启用**；
+- $$R_4$$：MLP 最后一个投影（down_proj）输入的旋转。
+
+$$R_3$$、$$R_4$$ 处在在线位置、无法吸收进权重——论文**保留它们为 Hadamard**、不学习，因为在线执行必须走 FHT。
 
 所以优化目标只针对 $$R_1, R_2$$，约束在 Stiefel 流形（正交矩阵集合）上：
 
@@ -326,11 +329,11 @@ $$(\Delta R)^{\mathsf{T}}\Delta R \;=\; (C^{-1}D)^{\mathsf{T}}(C^{-1}D) \;=\; D^
 
 ![SpinQuant 的 Cayley SGD 加 STE 训练闭环：前向量化、反向 STE、梯度投影与流形更新构成迭代](/assets/img/quant/fig3_cayley_ste_flow.svg)
 
-*图：自绘。流程对照 [arXiv:2405.16406](https://arxiv.org/abs/2405.16406) §3.2 与附录 A.3（许可 nonexclusive-distrib，未搬用原图）；生成脚本见[配套实验](https://github.com/lrypcy/ipynbs/tree/1ea9267/experiments/quantization/quarot_spinquant_rotation)。*
+*图：自绘。流程对照 [arXiv:2405.16406](https://arxiv.org/abs/2405.16406) §3.2 与附录 A.3（许可 nonexclusive-distrib，未搬用原图）；另可参考 [SpinQuant 方法与 Cayley 流程图解](https://blog.csdn.net/weixin_42437114/article/details/139296519)（未明示图片许可，仅给链接）；生成脚本见[配套实验](https://github.com/lrypcy/ipynbs/tree/1ea9267/experiments/quantization/quarot_spinquant_rotation)。*
 
 上排是前向（真量化），下排是反向（从右往左）：损失经 STE 回传、投影成反对称矩阵、由 Cayley 更新成正交矩阵，再回到起点迭代。只有可吸收的 $$R_1,R_2$$ 在这个闭环里，在线的 $$R_3,R_4$$ 不参与。
 
-**训练规模**：被优化的只有 $$R_1$$（$$4096\times4096$$）和各 head 的 $$R_2$$（$$d_{\mathrm{head}}\times d_{\mathrm{head}}$$），远小于早先流传的“每层 3 个、共 97 个 $$4096\times4096$$ 矩阵”——那是把在线 Hadamard 也算成了可学习参数。这些矩阵只在校准期存在，收敛后吸收进权重，推理零额外参数。训练成本论文报告为 8×A100 数小时量级，远低于一次全量微调。
+**训练规模**：被优化的只有 $$R_1$$（$$4096\times4096$$）和各 head 的 $$R_2$$（$$d_{\mathrm{head}}\times d_{\mathrm{head}}$$），远小于早先流传的“每层 3 个、共 97 个 $$4096\times4096$$ 矩阵”——那是把在线 Hadamard 也算成了可学习参数。这些矩阵只在校准期存在，收敛后吸收进权重，推理零额外参数。训练成本论文报告为 8 卡数据并行训 7B 约 1.25 小时（在 800 条 WikiText 校准样本上训 1 个 epoch，见[实现解读](https://blog.csdn.net/weixin_42437114/article/details/139296519)），远低于一次全量微调；但 $$R_1$$ 跨所有层共享，优化它必须端到端反传，这部分开销无法靠局部化省掉。
 
 **初始化**：SpinQuant 用 Hadamard 旋转（或随机正交矩阵）做初始化，再在校准集上精调。论文的消融显示：即使从随机正交初始化出发，学习后的旋转也显著优于固定 Hadamard——说明“学习”本身是关键，初始化只要保证正交即可。
 
@@ -634,8 +637,19 @@ W4A4 输出相对 MSE：无旋转 0.4123（41.23%） → 旋转后 0.00351（0.3
 **延伸阅读**
 
 - QuaRot 官方代码仓库（模型转换 + 推理实现）：github.com/spcl/QuaRot
-- SpinQuant 官方代码仓库：github.com/facebookresearch/SpinQuant
+- [SpinQuant 官方代码仓库](https://github.com/facebookresearch/SpinQuant)（含 [README](https://github.com/facebookresearch/SpinQuant/blob/main/README.md) 与旋转工具 `eval_utils/rotation_utils.py`）
 - NVIDIA 关于 MXFP4 微缩放格式的技术博客（理解硬件 4bit 路线）
+
+**配图与实现参考来源**
+
+正文三张图均为自绘，以下链接仅作结构对照与延伸阅读，未搬用其原图：
+
+- [arXiv:2404.00456](https://arxiv.org/abs/2404.00456) Figure 1（QuaRot 旋转布局，nonexclusive-distrib）与 [arXiv:2405.16406](https://arxiv.org/abs/2405.16406) Figure 1（SpinQuant 四种旋转，nonexclusive-distrib）
+- [Walsh–Hadamard 变换蝶形图](https://commons.wikimedia.org/wiki/File:Fast_walsh_hadamard_transform_8.svg)（Wikimedia Commons，CC BY-SA 3.0）、[FWHT 快速算法图解](https://wlouyang.github.io/FWHT.htm)
+- [AMD Quark 旋转预处理文档](https://quark.docs.amd.com/latest/pytorch/tutorial_rotation.html)（R1–R4 定义、QuaRot/SpinQuant 实现与困惑度数据）
+- [旋转前后分布对比示意](https://medium.com/data-science-collective/turboquant-how-google-made-it-possible-to-run-huge-models-locally-099b6b501517)（Medium，未明示图片许可，仅给链接）
+- [CSDN：SpinQuant 方法与 Cayley 优化图解](https://blog.csdn.net/weixin_42437114/article/details/139296519)、[个人博客：QuaRot/SpinQuant 旋转布局图解](https://chenghuawang.github.io/keep-moving-forward/papers/quant_quarot_spinquant/)（均未明示图片许可，仅给链接）
+- [SqueezeBits：KV Cache Quantization 图解](https://blog.squeezebits.com/vllm-vs-tensorrtllm-8-kv-cache-quantization-35079) Figure 1（未明示图片许可，仅给链接）
 
 ---
 
