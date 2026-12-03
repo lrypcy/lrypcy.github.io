@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="520" viewBox="0 0 1080 520" font-family="PingFang SC, Helvetica, Arial, sans-serif">
+<rect width="1080" height="520" fill="#ffffff"/>
+<text x="28" y="34" font-size="20" font-weight="600" fill="#1f2937">SpinQuant：Cayley SGD + STE 的训练闭环</text>
+<text x="28" y="56" font-size="12.5" fill="#6b7280">只有可吸收的 R₁ / R₂ 参与学习；在线的 R₃ / R₄ 保持 Hadamard，不进优化闭环</text>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs>
+<rect x="40.0" y="150.0" width="155.0" height="62.0" rx="5" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1.4"/>
+<text x="117.0" y="188.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="600">校准数据 X</text>
+<rect x="200.0" y="150.0" width="155.0" height="62.0" rx="5" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+<text x="277.0" y="188.0" font-size="12.5" fill="#7c3aed" text-anchor="middle" font-weight="600">旋转 R<tspan baseline-shift="sub" dy="-0.16em" font-size="0.72em">1</tspan>, R<tspan baseline-shift="sub" dy="-0.16em" font-size="0.72em">2</tspan></text>
+<rect x="380.0" y="150.0" width="155.0" height="62.0" rx="5" fill="#fffbeb" stroke="#b45309" stroke-width="1.4"/>
+<text x="457.0" y="188.0" font-size="12.5" fill="#b45309" text-anchor="middle" font-weight="600">Fake Quant</text>
+<rect x="560.0" y="150.0" width="155.0" height="62.0" rx="5" fill="#fffbeb" stroke="#b45309" stroke-width="1.4"/>
+<text x="637.0" y="188.0" font-size="12.5" fill="#b45309" text-anchor="middle" font-weight="600">量化前向</text>
+<rect x="740.0" y="150.0" width="155.0" height="62.0" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="817.0" y="188.0" font-size="12.5" fill="#dc2626" text-anchor="middle" font-weight="600">量化损失 L<tspan baseline-shift="sub" dy="-0.16em" font-size="0.72em">Q</tspan></text>
+<line x1="195.0" y1="181.0" x2="200.0" y2="181.0" stroke="#1f2937" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="355.0" y1="181.0" x2="380.0" y2="181.0" stroke="#1f2937" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="535.0" y1="181.0" x2="560.0" y2="181.0" stroke="#1f2937" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="715.0" y1="181.0" x2="740.0" y2="181.0" stroke="#1f2937" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="150.0" y="128.0" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">Forward：真量化</text>
+<rect x="740.0" y="320.0" width="155.0" height="62.0" rx="5" fill="#fffbeb" stroke="#b45309" stroke-width="1.4"/>
+<text x="817.0" y="358.0" font-size="12.5" fill="#b45309" text-anchor="middle" font-weight="600">STE 反向</text>
+<rect x="560.0" y="320.0" width="155.0" height="62.0" rx="5" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+<text x="637.0" y="358.0" font-size="12.5" fill="#7c3aed" text-anchor="middle" font-weight="600">梯度投影 Ŷ−Ŷ<tspan baseline-shift="super" font-size="0.72em">T</tspan></text>
+<rect x="380.0" y="320.0" width="155.0" height="62.0" rx="5" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+<text x="457.0" y="358.0" font-size="12.5" fill="#7c3aed" text-anchor="middle" font-weight="600">Cayley 更新 ΔR</text>
+<rect x="200.0" y="320.0" width="155.0" height="62.0" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="277.0" y="358.0" font-size="12.5" fill="#2563eb" text-anchor="middle" font-weight="600">新正交矩阵 R′</text>
+<line x1="740.0" y1="351.0" x2="715.0" y2="351.0" stroke="#1f2937" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="560.0" y1="351.0" x2="535.0" y2="351.0" stroke="#1f2937" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="380.0" y1="351.0" x2="355.0" y2="351.0" stroke="#1f2937" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="817.0" y1="212.0" x2="817.0" y2="320.0" stroke="#dc2626" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="150.0" y="298.0" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">Backward + Optimizer：梯度近似 + 流形更新（从右往左）</text>
+<line x1="277.0" y1="320.0" x2="277.0" y2="212.0" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="115.0" y="265.0" font-size="11.5" fill="#0f766e" text-anchor="middle" font-weight="normal">R′ → R 迭代</text>
+<rect x="925.0" y="120.0" width="140.0" height="265.0" rx="5" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1.4"/>
+<text x="995.0" y="150.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="600">三者分工</text>
+<text x="940.0" y="185.0" font-size="11.5" fill="#b45309" text-anchor="start" font-weight="600">量化</text>
+<text x="940.0" y="204.0" font-size="10.5" fill="#6b7280" text-anchor="start" font-weight="normal">制造优化目标</text>
+<text x="940.0" y="240.0" font-size="11.5" fill="#b45309" text-anchor="start" font-weight="600">STE</text>
+<text x="940.0" y="259.0" font-size="10.5" fill="#6b7280" text-anchor="start" font-weight="normal">让目标可导</text>
+<text x="940.0" y="295.0" font-size="11.5" fill="#7c3aed" text-anchor="start" font-weight="600">Cayley</text>
+<text x="940.0" y="314.0" font-size="10.5" fill="#6b7280" text-anchor="start" font-weight="normal">更新不越出</text>
+<text x="940.0" y="330.0" font-size="10.5" fill="#6b7280" text-anchor="start" font-weight="normal">正交约束</text>
+<text x="940.0" y="366.0" font-size="12" fill="#2563eb" text-anchor="start" font-weight="600">RᵀR = I</text>
+<rect x="60.0" y="425.0" width="1005.0" height="72.0" rx="5" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1.4"/>
+<text x="80.0" y="454.0" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">ΔR(Y) = (I − αY/2)<tspan baseline-shift="super" font-size="0.72em">−1</tspan>(I + αY/2)，Y = Ŷ − Ŷ<tspan baseline-shift="super" font-size="0.72em">T</tspan>（反对称）</text>
+<text x="80.0" y="482.0" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">因 C = I − αY/2 与 D = C<tspan baseline-shift="super" font-size="0.72em">T</tspan> 可交换，(ΔR)<tspan baseline-shift="super" font-size="0.72em">T</tspan>ΔR = D<tspan baseline-shift="super" font-size="0.72em">−1</tspan>C·C<tspan baseline-shift="super" font-size="0.72em">−1</tspan>D = I —— 每步更新后 R 仍在 Stiefel 流形上。</text>
+</svg>

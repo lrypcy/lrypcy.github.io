@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="520" viewBox="0 0 1040 520" font-family="PingFang SC, Helvetica, Arial, sans-serif">
+<rect width="1040" height="520" fill="#ffffff"/>
+<text x="28" y="34" font-size="20" font-weight="600" fill="#1f2937">FHT：4 维 Hadamard 的蝶形计算</text>
+<text x="28" y="56" font-size="12.5" fill="#6b7280">两轮蝶形，每轮 4 次加/减，全程无乘法；最后除以 √4 = 2 归一化</text>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs>
+<text x="70.0" y="92.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="600">输入 x</text>
+<rect x="95.0" y="110.0" width="70.0" height="40.0" rx="5" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1.4"/>
+<text x="130.0" y="136.0" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">a</text>
+<rect x="95.0" y="190.0" width="70.0" height="40.0" rx="5" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1.4"/>
+<text x="130.0" y="216.0" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">b</text>
+<rect x="95.0" y="270.0" width="70.0" height="40.0" rx="5" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1.4"/>
+<text x="130.0" y="296.0" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">c</text>
+<rect x="95.0" y="350.0" width="70.0" height="40.0" rx="5" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1.4"/>
+<text x="130.0" y="376.0" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">d</text>
+<text x="280.0" y="92.0" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="600">第 1 轮（span=1）</text>
+<line x1="165.0" y1="130.0" x2="250.0" y2="130.0" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="165.0" y1="210.0" x2="250.0" y2="130.0" stroke="#e5e7eb" stroke-width="1.1" stroke-dasharray="4,3"/>
+<line x1="165.0" y1="210.0" x2="250.0" y2="210.0" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="165.0" y1="130.0" x2="250.0" y2="210.0" stroke="#e5e7eb" stroke-width="1.1" stroke-dasharray="4,3"/>
+<line x1="165.0" y1="290.0" x2="250.0" y2="290.0" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="165.0" y1="370.0" x2="250.0" y2="290.0" stroke="#e5e7eb" stroke-width="1.1" stroke-dasharray="4,3"/>
+<line x1="165.0" y1="370.0" x2="250.0" y2="370.0" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="165.0" y1="290.0" x2="250.0" y2="370.0" stroke="#e5e7eb" stroke-width="1.1" stroke-dasharray="4,3"/>
+<rect x="250.0" y="110.0" width="95.0" height="40.0" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="297.0" y="136.0" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="normal">a+b</text>
+<rect x="250.0" y="190.0" width="95.0" height="40.0" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="297.0" y="216.0" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="normal">a−b</text>
+<rect x="250.0" y="270.0" width="95.0" height="40.0" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="297.0" y="296.0" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="normal">c+d</text>
+<rect x="250.0" y="350.0" width="95.0" height="40.0" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="297.0" y="376.0" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="normal">c−d</text>
+<text x="500.0" y="92.0" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="600">第 2 轮（span=2）</text>
+<line x1="345.0" y1="130.0" x2="440.0" y2="130.0" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="345.0" y1="290.0" x2="440.0" y2="130.0" stroke="#e5e7eb" stroke-width="1.1" stroke-dasharray="4,3"/>
+<line x1="345.0" y1="210.0" x2="440.0" y2="210.0" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="345.0" y1="370.0" x2="440.0" y2="210.0" stroke="#e5e7eb" stroke-width="1.1" stroke-dasharray="4,3"/>
+<line x1="345.0" y1="290.0" x2="440.0" y2="290.0" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="345.0" y1="130.0" x2="440.0" y2="290.0" stroke="#e5e7eb" stroke-width="1.1" stroke-dasharray="4,3"/>
+<line x1="345.0" y1="370.0" x2="440.0" y2="370.0" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="345.0" y1="210.0" x2="440.0" y2="370.0" stroke="#e5e7eb" stroke-width="1.1" stroke-dasharray="4,3"/>
+<rect x="440.0" y="110.0" width="130.0" height="40.0" rx="5" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
+<text x="505.0" y="136.0" font-size="12.5" fill="#0f766e" text-anchor="middle" font-weight="normal">a+b+c+d</text>
+<rect x="440.0" y="190.0" width="130.0" height="40.0" rx="5" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
+<text x="505.0" y="216.0" font-size="12.5" fill="#0f766e" text-anchor="middle" font-weight="normal">a+b−c−d</text>
+<rect x="440.0" y="270.0" width="130.0" height="40.0" rx="5" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
+<text x="505.0" y="296.0" font-size="12.5" fill="#0f766e" text-anchor="middle" font-weight="normal">a−b+c−d</text>
+<rect x="440.0" y="350.0" width="130.0" height="40.0" rx="5" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
+<text x="505.0" y="376.0" font-size="12.5" fill="#0f766e" text-anchor="middle" font-weight="normal">a−b−c+d</text>
+<text x="655.0" y="92.0" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="600">归一化（÷2）</text>
+<line x1="570.0" y1="130.0" x2="640.0" y2="130.0" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="605.0" y="122.0" font-size="11" fill="#7c3aed" text-anchor="middle" font-weight="normal">÷2</text>
+<rect x="640.0" y="110.0" width="150.0" height="40.0" rx="5" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+<text x="715.0" y="136.0" font-size="11.5" fill="#7c3aed" text-anchor="middle" font-weight="normal">H<tspan baseline-shift="sub" dy="-0.16em" font-size="0.72em">4</tspan>x 的对应分量</text>
+<line x1="570.0" y1="210.0" x2="640.0" y2="210.0" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="605.0" y="202.0" font-size="11" fill="#7c3aed" text-anchor="middle" font-weight="normal">÷2</text>
+<rect x="640.0" y="190.0" width="150.0" height="40.0" rx="5" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+<text x="715.0" y="216.0" font-size="11.5" fill="#7c3aed" text-anchor="middle" font-weight="normal">H<tspan baseline-shift="sub" dy="-0.16em" font-size="0.72em">4</tspan>x 的对应分量</text>
+<line x1="570.0" y1="290.0" x2="640.0" y2="290.0" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="605.0" y="282.0" font-size="11" fill="#7c3aed" text-anchor="middle" font-weight="normal">÷2</text>
+<rect x="640.0" y="270.0" width="150.0" height="40.0" rx="5" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+<text x="715.0" y="296.0" font-size="11.5" fill="#7c3aed" text-anchor="middle" font-weight="normal">H<tspan baseline-shift="sub" dy="-0.16em" font-size="0.72em">4</tspan>x 的对应分量</text>
+<line x1="570.0" y1="370.0" x2="640.0" y2="370.0" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="605.0" y="362.0" font-size="11" fill="#7c3aed" text-anchor="middle" font-weight="normal">÷2</text>
+<rect x="640.0" y="350.0" width="150.0" height="40.0" rx="5" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+<text x="715.0" y="376.0" font-size="11.5" fill="#7c3aed" text-anchor="middle" font-weight="normal">H<tspan baseline-shift="sub" dy="-0.16em" font-size="0.72em">4</tspan>x 的对应分量</text>
+<rect x="820.0" y="120.0" width="195.0" height="300.0" rx="5" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1.4"/>
+<text x="835.0" y="150.0" font-size="13" fill="#1f2937" text-anchor="600" font-weight="normal">为什么快？</text>
+<text x="835.0" y="180.0" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">每轮 n/2 次蝶形</text>
+<text x="835.0" y="202.0" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">共 log<tspan baseline-shift="sub" dy="-0.16em" font-size="0.72em">2</tspan> n 轮</text>
+<text x="835.0" y="230.0" font-size="11.5" fill="#1f2937" text-anchor="start" font-weight="normal">T(n) = 2T(n/2) + O(n)</text>
+<text x="835.0" y="252.0" font-size="12" fill="#2563eb" text-anchor="start" font-weight="600">= O(n log n)</text>
+<text x="835.0" y="285.0" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">n=4096：</text>
+<text x="835.0" y="307.0" font-size="11.5" fill="#1f2937" text-anchor="start" font-weight="normal">直接乘 ≈ 1.7×10<tspan baseline-shift="super" font-size="0.72em">7</tspan></text>
+<text x="835.0" y="329.0" font-size="11.5" fill="#2563eb" text-anchor="start" font-weight="600">FHT ≈ 2.5×10<tspan baseline-shift="super" font-size="0.72em">4</tspan></text>
+<text x="835.0" y="360.0" font-size="11.5" fill="#0f766e" text-anchor="start" font-weight="600">只有加减，无乘法</text>
+<text x="835.0" y="385.0" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">H 对称自逆：</text>
+<text x="835.0" y="407.0" font-size="12" fill="#7c3aed" text-anchor="start" font-weight="normal">H<tspan baseline-shift="super" font-size="0.72em">T</tspan> = H, H<tspan baseline-shift="super" font-size="0.72em">−1</tspan> = H</text>
+<rect x="60.0" y="468.0" width="955.0" height="36.0" rx="5" fill="#fffbeb" stroke="#b45309" stroke-width="1.4" stroke-dasharray="4,4"/>
+<text x="75.0" y="492.0" font-size="11.5" fill="#b45309" text-anchor="start" font-weight="normal">归一化因子 1/√n 不可省：否则 H·H = nI 而非 I。维度非 2 的幂时无原生 FHT，需 padding 或块对角 Hadamard。</text>
+</svg>

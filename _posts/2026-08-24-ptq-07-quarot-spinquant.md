@@ -16,13 +16,12 @@ mathjax: true
 
 ---
 
-## TL;DR（三连）
-
-**是什么**：QuaRot（arXiv:2404.00456）和 SpinQuant（arXiv:2405.16465）是两条“旋转流派”工作——它们给 LLM 的权重和激活施加**正交旋转**（QuaRot 用固定的 Hadamard 变换，SpinQuant 用可学习的旋转矩阵），把系统性 outlier 从少数坐标“摊薄”到所有坐标，从而让 **W4A4（权重 4bit + 激活 4bit）** 首次在 7B/70B 级别模型上逼近 FP16 精度。
-
-**为什么有效**：正交旋转不改变模型输出（旋转不变性：$$XQW = XQ^{\mathsf{T}}QW = XW$$），但改变了坐标系的“对齐方式”。原本集中在一两个隐藏维度的巨大 outlier（见第 E1 篇 LLM.int8() 的发现），旋转后被均匀稀释到 $$\sqrt{d}$$ 个坐标上，每个坐标的动态范围从 $$O(M)$$ 缩到 $$O(M/\sqrt{d})$$——4bit 均匀量化的误差随之大幅下降。
-
-**代价与现状**：旋转不能全部“免费”吸收进权重，每个 transformer block 需要常数次**在线 Hadamard 变换**（FHT，$$O(d\log d)$$），FLOPs 上可忽略但 kernel 融合复杂；SpinQuant 把旋转矩阵变成可学习参数、在校准集上优化，进一步压榨 2-4bit 精度，还顺带把 KV cache 压到 4bit。但到今天，W4A4 在生产推理引擎（vLLM 等）中依然少见——FP8 硬件原生的路线抢走了大部分工程落地。
+> **TL;DR**
+>
+> * **核心问题与结论**：W4A4 的瓶颈是少数维度的系统性 outlier 撑大 4bit 量化步长。QuaRot（[arXiv:2404.00456](https://arxiv.org/abs/2404.00456)）施加固定 Hadamard 旋转，SpinQuant（[arXiv:2405.16406](https://arxiv.org/abs/2405.16406)）学习可吸收的旋转；二者都在保持 FP16 输出不变的条件下摊薄 outlier。
+> * **关键证据**：正交旋转保内积、不改变 $QK^{\mathsf{T}}$；随机旋转下单坐标方差的期望为 $\mathrm{tr}(\Sigma)/d$（§1.2）。本仓合成探针（§5）中动态范围 38.9 → 3.3、W4A4 输出 MSE 下降约 117 倍，该数字仅对合成数据成立。
+> * **适用边界与代价**：每 block 需 3 次在线 Hadamard（FHT，$O(d\log d)$），FLOPs 可忽略但 kernel 融合昂贵；旋转只摊薄、不消除 outlier。合成探针不能替代真实模型的 PPL 验证，W4A4 在生产引擎中仍少见。
+> * **系列定位**：承接第 10 篇 SmoothQuant 的“迁移 outlier”路线；下一篇（第 15 篇）讲 FP8/MXFP4 的硬件路线。
 
 ---
 
@@ -68,21 +67,27 @@ $$x = M\cdot e_1 + g,\qquad g_i \sim \mathcal{N}(0,1)$$
 
 $$x' = Qx = M\cdot q_1 + Qg$$
 
-其中 $$q_1$$ 是 $$Q$$ 的第一列。随机正交矩阵的列向量**均匀分布在单位球面**上，所以 $$q_1$$ 的每个坐标幅度都是 $$O(1/\sqrt{d})$$。于是旋转后：
+其中 $$q_1$$ 是 $$Q$$ 的第一列。随机正交矩阵的列向量**均匀分布在单位球面**上，所以 $$q_1$$ 的每个坐标幅度典型值是 $$O(1/\sqrt{d})$$。于是对**取自 Haar 测度的随机旋转**，旋转后：
 
-$$\max_i \vert x'_i\vert \;\approx\; \frac{M}{\sqrt{d}} + O(\sqrt{\log d})$$
+$$\mathbb{E}\big[\max_i \vert x'_i\vert\big] \;\approx\; \frac{M}{\sqrt{d}} + O(\sqrt{\log d})$$
 
-而旋转前 $$\max\vert x_i\vert = M$$。**动态范围从 $$M$$ 直接缩到 $$M/\sqrt{d}$$**。$$d = 4096$$ 时，$$M = 60$$ 的 outlier 被摊薄到 $$\approx 1$$——刚好掉进 4bit 能容纳的动态范围。这就是“旋转消除 outlier”的全部直觉：不删除 outlier，而是把它分给所有人。
+而旋转前 $$\max\vert x_i\vert = M$$。**典型情况下动态范围从 $$M$$ 缩到 $$M/\sqrt{d}$$**。$$d = 4096$$ 时，$$M = 60$$ 的 outlier 被摊薄到 $$\approx 1$$——刚好掉进 4bit 能容纳的动态范围。这就是“旋转摊薄 outlier”的全部直觉：不删除 outlier，而是把它分给所有人。
+
+**两个必须说清的限定**，否则容易误以为“转一下就一定能降 max”：正交旋转保证的是 **L2 范数不变**（$$\lVert xQ\rVert_2=\lVert x\rVert_2$$），并不保证任意输入、任意旋转都降低 $$\max_i\lvert x_i\rvert$$——恒等旋转就不降，把 outlier 转向另一坐标轴也不降。上式是随机旋转的典型行为，不是对所有旋转的必然结论；当存在多个**方向相关**的 outlier 时，最终效果还取决于它们的方向与量化粒度。可以用一个能手算的二维例子看穿本质：
+
+$$x = \begin{bmatrix}100\\ 1\end{bmatrix},\qquad Q=\frac{1}{\sqrt{2}}\begin{bmatrix}1 & 1\\ -1 & 1\end{bmatrix},\qquad x' = Qx = \begin{bmatrix}71.42\\ -70.71\end{bmatrix}$$
+
+outlier 没有消失，L2 范数也没变（$$\sqrt{100^2+1}\approx\sqrt{71.42^2+70.71^2}$$），只是从“一个维度 100、另一个 1”变成“两个维度各约 70”——**峰值因子**（max/标准差）从约 1.4 降到了约 1.0。量化步长由动态范围决定，所以这个再分配才带来收益，而不是因为 outlier 被“消灭”。
 
 更一般地，对激活协方差矩阵 $$\Sigma_x = \mathbb{E}[x^{\mathsf{T}}x]$$（$$d\times d$$），旋转后第 $$i$$ 个坐标的方差为：
 
 $$\mathrm{Var}(x'_i) = q_i^{\mathsf{T}}\Sigma_x\, q_i$$
 
-当 $$Q$$ 是随机正交矩阵时，$$q_i$$ 均匀分布在球面上，上式对所有 $$i$$ 都收敛到同一个值：
+当 $$Q$$ 取自 Haar 测度的随机正交矩阵时，$$q_i$$ 均匀分布在单位球面上，上式的**期望**对所有 $$i$$ 相同：
 
-$$\mathrm{Var}(x'_i) \;\approx\; \frac{\mathrm{tr}(\Sigma_x)}{d},\qquad \forall i$$
+$$\mathbb{E}_Q\big[\,\mathrm{Var}(x'_i)\,\big] \;=\; \mathbb{E}_Q\big[q_i^{\mathsf{T}}\Sigma_x q_i\big] \;=\; \frac{\mathrm{tr}(\Sigma_x)}{d},\qquad \forall i$$
 
-也就是说，旋转把激活分布**各向同性化**（isotropize）：每个坐标的方差趋于相等，量化步长不再被少数“宽动态范围”的坐标拖累。权重一侧同理——对权重矩阵 $$W$$ 施加 $$W' = QW$$，各行范数、各列范数都趋于均匀，权重 outlier 也被摊薄。
+这是**期望意义**下的结论：单次随机旋转后各坐标方差仍有波动，并非严格相等。旋转把激活分布**推向各向同性**（isotropize in expectation）：坐标方差的期望趋于一致，量化步长不再被少数“宽动态范围”的坐标系统性拖累。权重一侧同理——对权重矩阵 $$W$$ 施加 $$W' = QW$$，各行范数、各列范数在期望上趋于均匀，权重 outlier 也被摊薄。
 
 **与 SmoothQuant 的关系**：第 10 篇的 SmoothQuant 本质是“对角变换”（$$x \cdot \text{diag}(s)$$，把激活 outlier 迁移到权重），只处理“激活大、权重小”这一种对齐模式，且变换矩阵必须是对角的（否则改变输出结构）。旋转是它的推广：用**满秩正交变换**同时处理权重和激活两侧的 outlier，且由于正交性**严格不改变输出**——这是对角平滑做不到的（平滑后需要额外补偿）。
 
@@ -115,17 +120,42 @@ $$X'W' = XQ^{\mathsf{T}}QW = XW = Y$$
 
 两个变换的代价完全不对称：$$W'$$ 是**离线**算好的（推理零成本），而 $$X'$$ 必须在**推理时在线**计算——除非 $$XQ^{\mathsf{T}}$$ 能吸收进前一个模块。如何安排“哪些旋转吸收、哪些在线”，是 QuaRot 的核心设计（2.3 节）。
 
+### 2.1.1 Attention 的旋转不变性
+
+线性层之外，先验证 attention 这一关。对 Q、K 施加**同一个**正交旋转 $$R$$（这里按行向量约定，$$Q'=QR$$、$$K'=KR$$）：
+
+$$Q'K'^{\mathsf{T}} = (QR)(KR)^{\mathsf{T}} = QR R^{\mathsf{T}} K^{\mathsf{T}} = QK^{\mathsf{T}}$$
+
+内积不变，于是 attention score 与 softmax 输出逐位相同：
+
+$$\mathrm{softmax}\left(\frac{Q'K'^{\mathsf{T}}}{\sqrt{d_k}}\right) = \mathrm{softmax}\left(\frac{QK^{\mathsf{T}}}{\sqrt{d_k}}\right)$$
+
+对 V 则要把旋转的逆吸收到输出投影：设 $$V'=VR$$、$$O' = \mathrm{softmax}(\cdot)\,V' = OR$$，令 $$W_O' = R^{\mathsf{T}}W_O$$，则 $$O'W_O' = ORR^{\mathsf{T}}W_O = OW_O$$。**Q/K 同旋、V 旋后由输出投影逆旋**——这就是 SpinQuant 的 $$R_2$$ 能“免费”作用在 value–out-projection 对上的原因。注意一个常见误解：旋转能穿过 attention 是因为**内积不变 + 相邻权重可补偿**，不是因为 attention 对坐标变换一概免疫。
+
+### 2.1.2 残差流：分支必须同坐标系
+
+残差是**加法**，而加法要求两个加数处在同一坐标系。设残差流为 $$z$$、某分支输出为 $$f(z)$$，若只在 $$z$$ 上加旋转而分支输出端不加匹配的逆旋转，$$zR + f(z)$$ 在数值上毫无意义。这带来一条硬约束：**旋转要么同时施加到残差主干和所有写入它的分支的输出端，要么都不做**。QuaRot 在 attention 输出、MLP 输出各放一次在线旋转（$$H_2$$、$$H_3$$），正是为了让它们写回时与主干处在同一个已旋转空间。
+
+### 2.1.3 Norm 的边界：RMSNorm 与 LayerNorm 不同
+
+“旋转不能穿过 Norm”是一句流传很广、但**过于笼统**的话。分两种情况：
+
+- **RMSNorm（LLaMA 等 pre-norm 模型）**：归一化部分 $$\mathrm{rms}(x)=x/\sqrt{\mathrm{mean}(x^2)}$$ 本身是正交不变的（$$\lVert xR\rVert_2=\lVert x\rVert_2$$），但**逐通道可学习缩放参数** $$\alpha$$ 不是——它按坐标乘，旋转会打乱它与坐标的对应关系。处理办法是把 $$\alpha$$ 吸收进紧随其后的权重矩阵（$$W\leftarrow \mathrm{diag}(\alpha)\,W$$），之后 RMSNorm 的归一化部分就能与旋转交换次序。SpinQuant 论文明确指出，正是这个吸收让 pre-norm LLM 成为“旋转不变网络”（arXiv:2405.16406 §3.1）。
+- **LayerNorm（均值中心化）**：减去均值 $$x-\mu\mathbf{1}$$ 对任意正交旋转**不不变**——除非该旋转恰好保持全 1 向量方向。因此 LayerNorm 的均值中心化块不能随意被旋转穿过，需要显式补偿或把旋转放在它之后。
+
+结论：Norm 不是一道统一的墙，而要看它的具体形式与参数。这也是为什么 QuaRot/SpinQuant 的旋转位置必须按实际模型的计算图逐层确定，不能照搬通用 transformer 示意图。
+
 **量化误差视角（为什么旋转后量化更准）**。考虑对激活 $$X$$ 做均匀量化，量化误差 $$\Delta x_i \sim \mathcal{U}(-\delta_i/2, \delta_i/2)$$，其中步长 $$\delta_i \propto \max\vert x_i\vert$$（或按动态范围）。输出误差的期望可以近似为：
 
 $$\mathbb{E}\left[\left\|\,(X - \hat{X})\,W\,\right\|^2\right] \;\approx\; \sum_i \frac{\delta_i^2}{12}\,\|W_{i:}\|^2$$
 
-旋转前，少数坐标的 $$\delta_i$$ 巨大（被 outlier 撑大），主导整个求和；旋转后所有 $$\delta_i$$ 趋于相同且大幅缩小，同时权重行范数 $$\|W'_{i:}\|$$ 也趋于均匀——两项共同作用下，总量化误差下降一个数量级。GPTQ（第 03 篇）用 Hessian 对角元素加权做**逐列**优化；旋转做的其实是“让 Hessian 对角元素自己变得均匀”，从而让**均匀量化**（无需任何逐列搜索）就接近最优。这正是 QuaRot 与 GPTQ 互补的地方：旋转负责“把问题变简单”，GPTQ/AWQ 负责“在简单的问题上再榨一点”。
+旋转前，少数坐标的 $$\delta_i$$ 巨大（被 outlier 撑大），主导整个求和；旋转后所有 $$\delta_i$$ 趋于相同且大幅缩小，同时权重行范数 $$\|W'_{i:}\|$$ 也趋于均匀——两项共同作用下，总量化误差下降一个数量级。GPTQ（第 03 篇）用 Hessian 对角元素加权做**逐列**优化；旋转做的是改变激活的坐标系，使 $$H=X^{\mathsf{T}}X$$ 的**非对角结构更弱、对角元素更均匀**（即改善 incoherence），但**不等于把 Hessian 对角化**——只有对角旋转做不到这点，满秩正交旋转也只在统计意义上削弱非对角能量。其效果是让**均匀量化**（无需任何逐列搜索）更接近最优。这正是 QuaRot 与 GPTQ 互补的地方：旋转负责“把问题变简单”，GPTQ/AWQ 负责“在简单的问题上再榨一点”。
 
 ## 2.1.1 定量视角：动态范围如何决定量化信噪比
 
 为了把“旋转减少动态范围 → 量化误差下降”讲得更严谨，推导均匀量化 SNR 与动态范围的定量关系。
 
-设激活坐标 $$x_i$$ 分布的标准差为 $$\sigma_i$$，对称均匀量化的范围 $$B = \max\vert x_i\vert$$，量化电平数 $$2^b$$（4bit 时为 15 个正电平 + 对称负电平）。步长 $$\delta = 2B/(2^b - 1)$$，量化噪声 $$e \sim \mathcal{U}(-\delta/2, \delta/2)$$，噪声方差 $$\delta^2/12$$。该坐标的信噪比为：
+设激活坐标 $$x_i$$ 分布的标准差为 $$\sigma_i$$，对称均匀量化的范围 $$B = \max\vert x_i\vert$$。按 b bit 对称量化的标准定义，量化电平共 $$2^b$$ 个、含 0（4bit 即 $$\lbrace-7,-6,\ldots,0,\ldots,6,7\rbrace$$：7 个正电平、7 个负电平、一个 0，最大电平 $$q_{\max}=2^{b-1}-1=7$$），故步长 $$\delta = B/q_{\max} = 2B/(2^b-1)$$。量化噪声 $$e \sim \mathcal{U}(-\delta/2, \delta/2)$$，噪声方差 $$\delta^2/12$$。该坐标的信噪比为：
 
 $$\mathrm{SNR}_i \;=\; \frac{\mathbb{E}[x_i^2]}{\delta^2/12} \;\approx\; 3\cdot 2^{2b}\cdot \frac{\sigma_i^2}{B_i^2}$$
 
@@ -151,12 +181,28 @@ $$H_n^{\mathsf{T}} = H_n,\qquad H_n^{-1} = H_n \;\Longrightarrow\; H_nH_n = I_n$
 
 **对称且自逆**——这意味着旋转和“旋转回去”是同一个操作，吸收进权重时无需区分左乘右乘、正变换逆变换。
 
-**快速 Hadamard 变换（FHT）**。$$H_n$$ 的递归结构对应经典的蝶形（butterfly）算法：$$n$$ 个元素，$$\log_2 n$$ 轮，每轮 $$n/2$$ 次加/减，总共 $$O(n\log n)$$ 次运算。对比：
+**快速 Hadamard 变换（FHT）**。$$H_n$$ 的递归结构对应经典的蝶形（butterfly）算法。用手算的 4 维例子看它到底怎么算，比直接看复杂度式更有说服力。设 $$x=[a,b,c,d]^{\mathsf{T}}$$：
+
+- **第 1 轮**（相邻两两配对，span=1）：$$[a+b,\;a-b,\;c+d,\;c-d]$$
+- **第 2 轮**（跨 2 个位置配对，span=2）：$$[(a+b)+(c+d),\;(a+b)-(c+d),\;(a-b)+(c-d),\;(a-b)-(c-d)]$$
+- **归一化**：整体除以 $$\sqrt{4}=2$$，得到
+
+$$H_4 x = \tfrac{1}{2}\begin{bmatrix}a+b+c+d\\ a+b-c-d\\ a-b+c-d\\ a-b-c+d\end{bmatrix}$$
+
+逐项对照 $$H_4$$ 的矩阵乘法结果完全一致，但整个过程**只有加减法**：每轮 $$n/2$$ 次加/减，共 $$\log_2 n$$ 轮，总计 $$(n/2)\log_2 n$$ 次蝶形运算——没有一次乘法。归一化因子 $$1/\sqrt{n}$$ 必须放，否则 $$H_nH_n=nI$$ 而非 $$I$$；$$H_n^{\mathsf{T}}=H_n$$ 且 $$H_n^{-1}=H_n$$（自逆）保证正变换与逆变换是同一个算子。
+
+![4 维 Hadamard 变换的蝶形计算：两轮加减与归一化，对比直接矩阵乘的运算量](/assets/img/quant/fig2_fht_butterfly.svg)
+
+*图：自绘。蝶形结构对照 [Walsh–Hadamard 变换](https://commons.wikimedia.org/wiki/File:Fast_walsh_hadamard_transform_8.svg)（CC BY-SA 3.0，未搬用原图）与 [arXiv:2404.00456](https://arxiv.org/abs/2404.00456) §2.2；生成脚本见[配套实验](https://github.com/lrypcy/ipynbs/tree/1ea9267/experiments/quantization/quarot_spinquant_rotation)。*
+
+左半部分的四条通道就是上面手算的 $$[a,b,c,d]$$ 两轮合并过程；右侧把复杂度账摊开——$$n=4096$$ 时蝶形次数比直接矩阵乘少三个数量级。
+
+推广到一般 $$n=2^k$$：每轮 $$n/2$$ 个蝶形、共 $$k$$ 轮，复杂度 $$T(n)=2T(n/2)+O(n)=O(n\log n)$$。对比：
 
 - 直接矩阵乘 $$XH_n$$：$$O(n^2) \approx 1.7\times 10^7$$ 次（$$n=4096$$）
-- FHT：$$O(n\log_2 n) \approx 4096 \times 12 = 4.9\times 10^4$$ 次
+- FHT：$$(n/2)\log_2 n \approx 2048 \times 12 \approx 2.5\times 10^4$$ 次蝶形
 
-**快了约 350 倍**，与 transformer 里动辄 $$O(d^2)$$ 的 matmul 相比几乎免费。这就是 QuaRot 选择 Hadamard 而非随机正交矩阵的全部理由。第 5 章代码会给出 FHT 的完整 numpy 实现。
+**快了约三个数量级**，与 transformer 里动辄 $$O(d^2)$$ 的 matmul 相比几乎免费。这就是 QuaRot 选择 Hadamard 而非随机正交矩阵的全部理由。维度不是 2 的幂时无原生 FHT，需 padding 到最近的 2 的幂或拆成块对角 Hadamard——这是旋转流派一个小而真实的限制。第 5 章代码会给出 FHT 的完整 numpy 实现。
 
 ## 2.3 旋转放置：transformer 各模块的“吸收”与“在线”
 
@@ -165,26 +211,15 @@ $$H_n^{\mathsf{T}} = H_n,\qquad H_n^{-1} = H_n \;\Longrightarrow\; H_nH_n = I_n$
 先看 transformer block 里的线性层：Q/K/V 投影、O 投影（attention 输出）、up/gate/down 投影（FFN）。旋转的放置遵循两条规则：
 
 1. **能吸收就吸收**：旋转若施加在某个线性层的输入激活上，可以等价地左乘进该层权重（$$W' = QW$$），推理零成本；
-2. **残差流与 LayerNorm 阻断吸收链**：残差流是多个模块输出的叠加，LayerNorm 是非线性归一化，旋转无法“穿过”它们被吸收——这些位置的旋转必须**在线执行**。
+2. **残差流与归一化阻断吸收链**：残差流是多个模块输出的叠加，没有单一权重可承接旋转；归一化的细节见 §2.1.3——RMSNorm 的归一化部分正交不变、可把逐通道 scale 吸收入权重后穿过，LayerNorm 的均值中心化则不具备任意正交不变性。无法穿过的旋转必须**在线执行**。
 
 QuaRot 的旋转计划（每 block 三处）：
 
-```mermaid
-flowchart TD
-    Z["残差流 z（原始空间）"] --> H1["① 在线旋转 H₁<br/>(FHT, O(d log d))"]
-    H1 --> LN["LayerNorm"]
-    LN --> QKV["Q / K / V 投影<br/>W′ = H₁·W（吸收）"]
-    LN --> FFN["up / gate 投影<br/>W′ = H₁·W（吸收）"]
-    QKV --> Attn["Attention<br/>softmax(QKᵀ) 旋转不变"]
-    Attn --> H2["② 在线旋转 H₂"]
-    H2 --> WO["W_O 投影<br/>W′ = H₂·W（吸收）"]
-    FFN --> ACT["SiLU 激活"]
-    ACT --> H3["③ 在线旋转 H₃"]
-    H3 --> WD["W_down 投影<br/>W′ = H₃·W（吸收）"]
-    WO --> ADD["⊕ 残差"]
-    WD --> ADD
-    ADD --> NEXT["下一 block（再次在线旋转）"]
-```
+![QuaRot 一个 transformer block 内的旋转布局：三处在线 FHT 与在线/离线吸收的权重投影](/assets/img/quant/fig1_quarot_rotation_layout.svg)
+
+*图：自绘。结构对照 [arXiv:2404.00456](https://arxiv.org/abs/2404.00456) §3 Figure 1（许可 nonexclusive-distrib，未搬用原图）；生成脚本见[配套实验](https://github.com/lrypcy/ipynbs/tree/1ea9267/experiments/quantization/quarot_spinquant_rotation)。*
+
+红色框是在线旋转（必须实时算），蓝色框是离线吸收进权重（推理零成本）。一次输入旋转就同时服务 Q/K/V 与 up/gate 五个量化 matmul，这是旋转方法的高明之处。
 
 逐条解释：
 
@@ -208,7 +243,7 @@ $$\mathrm{softmax}\left(\frac{QK^{\mathsf{T}}}{\sqrt{d_k}}\right)$$
 
 | 项目 | 单次 FHT | 每 block 3 次 | 对比 |
 | --- | --- | --- | --- |
-| FLOPs | $$d\log_2 d \approx 4.9\times10^4$$ | $$\approx 1.5\times10^5$$ | 每 block 7 个线性层 matmul ≈ $$2.4\times10^8$$ FLOPs，占比 <0.1% |
+| FLOPs | $$(d/2)\log_2 d \approx 2.5\times10^4$$ 次蝶形 | $$\approx 7.4\times10^4$$ | 每 block 7 个线性层 matmul ≈ $$2.4\times10^8$$ FLOPs，占比 <0.1% |
 | 访存量 | 读写 $$d$$ 个 float ≈ 32KB | ≈ 96KB | 激活总量级相同，但多了一次 HBM 往返 |
 | kernel 启动 | 1 次 | 3 次 | 短 kernel 的启动开销占比被放大 |
 
@@ -230,7 +265,16 @@ $$\mathrm{softmax}\left(\frac{QK^{\mathsf{T}}}{\sqrt{d_k}}\right)$$
 
 一个值得强调的细节：QuaRot 用的是**最朴素的 RTN 均匀量化**，没有任何 GPTQ/AWQ 式的误差补偿，就达到了上述精度。这说明旋转确实把“问题本身”变简单了，而不是靠更聪明的量化器硬扛。这也为后续工作（SpinQuant 学旋转、QuaRot 系与 GPTQ 结合）留出了空间。
 
-## 2.6 为什么不直接做 PCA / 白化？
+## 2.6 为什么旋转也能解决 KV Cache 的 outlier
+
+KV cache 是长上下文推理的显存瓶颈：历史 token 的 key/value 必须常驻，把它从 FP16 压到 4bit 能直接砍掉一半带宽。但 K/V 同样带 outlier，直接量化会塌掉。旋转给出一条保持等价的路，关键在于 **K 与 V 的旋转要分别配套不同的补偿**：
+
+- **Key**：对 K、Q 施加同一个旋转 $$R$$（$$K'=KR$$、$$Q'=QR$$），则 $$Q'K'^{\mathsf{T}}=QRR^{\mathsf{T}}K^{\mathsf{T}}=QK^{\mathsf{T}}$$，attention score 不变——与 §2.1.1 同一个内积不变性。K 可以在旋转空间中存储与量化。
+- **Value**：设 $$V'=VR$$、$$O'=PV'=POR$$（$$P$$ 为 softmax 概率）。把输出投影改成 $$W_O'=R^{\mathsf{T}}W_O$$，则 $$O'W_O'=ORR^{\mathsf{T}}W_O=OW_O$$，最终输出不变。
+
+两类 KV outlier 的来源不同、对策也不同：K 的 outlier 与 RoPE、注意力对数有关，V 的 outlier 分布在通道维度；旋转对二者都做坐标混合，但 K 侧靠 Q 的配套旋转、V 侧靠 $$W_O$$ 的逆旋转来保持等价。**K、V 不能各自独立旋转而不管补偿**——那会直接改变 attention 的输出。这也是为什么 W4A4KV4 需要把 $$R_4$$ 放在在线位置（K/V 写入 cache 前旋转、读出后在 score 或 $$W_O$$ 处补偿），而不是简单地在量化器前加一个矩阵。
+
+## 2.7 为什么不直接做 PCA / 白化？
 
 Hadamard 是**数据无关**的。一个自然的疑问立刻浮现：既然目标是“让每个坐标的方差均匀”，为什么不直接用校准数据估计协方差 $$\Sigma_x$$，用 PCA 或白化变换（$$Q = \Sigma_x^{-1/2}$$ 或特征向量矩阵）？那样几乎完美地各向同性化，不是更优吗？
 
@@ -244,7 +288,7 @@ Hadamard 是**数据无关**的。一个自然的疑问立刻浮现：既然目�
 
 # 3. SpinQuant：把旋转变成可学习参数
 
-QuaRot 证明了“旋转消除 outlier”这条路走得通，但它留下一个明显的次优之处：**旋转矩阵是固定的**（Hadamard 或随机正交）。Hadamard 是最“均匀”的旋转之一，但均匀 ≠ 最优——真实模型的 outlier 结构有方向性，一个“恰好对准 outlier 主轴”的旋转显然比“对谁都一视同仁”的旋转更高效。SpinQuant（arXiv:2405.16465，Liu 等人，ICLR 2025）把这个直觉形式化：**把旋转矩阵变成可学习参数，在校准集上直接优化**。
+QuaRot 证明了“旋转消除 outlier”这条路走得通，但它留下一个明显的次优之处：**旋转矩阵是固定的**（Hadamard 或随机正交）。Hadamard 是最“均匀”的旋转之一，但均匀 ≠ 最优——真实模型的 outlier 结构有方向性，一个“恰好对准 outlier 主轴”的旋转显然比“对谁都一视同仁”的旋转更高效。SpinQuant（arXiv:2405.16406，Liu 等人，ICLR 2025）把这个直觉形式化：**把旋转矩阵变成可学习参数，在校准集上直接优化**。
 
 ## 3.1 从固定旋转到可学习旋转：动机
 
@@ -256,33 +300,55 @@ $$\min_{Q}\;\; \mathcal{L}_{\text{quant}}(Q) \;=\; \mathbb{E}_{x\in\mathcal{D}_{
 
 其中 $$\mathrm{Quant}(\cdot)$$ 是 4bit 均匀量化（含反量化），$$\mathcal{D}_{\text{cal}}$$ 是校准集（几百条文本即可），$$Q$$ 是正交矩阵。目标很直白：**让“旋转 + 量化”后的输出尽量接近原始 FP16 输出**。SpinQuant 论文还发现，直接以量化误差为目标就够好；也可以叠加任务损失（如交叉熵）微调，但收益有限、成本更高。
 
-## 3.2 优化技术：Cayley 参数化 + STE
+## 3.2 优化技术：Cayley SGD + STE
 
-直接对 $$Q$$ 做无约束梯度下降会破坏正交性（$$Q^{\mathsf{T}}Q = I$$ 是硬约束）。SpinQuant 用 **Cayley 变换**把正交矩阵参数化为无约束的反对称矩阵：
+先厘清一个容易混淆的点：SpinQuant **只优化能吸收进权重、不增加推理成本的旋转**。论文定义了 4 个旋转矩阵 $$R_1,\ldots,R_4$$（[arXiv:2405.16406](https://arxiv.org/abs/2405.16406) §3、Figure 1）：
 
-$$Q = (I + A)\,(I - A)^{-1},\qquad A = -A^{\mathsf{T}} \in \mathbb{R}^{d\times d}$$
+- $$R_1$$：残差流上的旋转（跨层共享），可吸收进后续权重；
+- $$R_2$$：attention 的 value–out-projection 对旋转（head-wise），可吸收；
+- $$R_3$$、$$R_4$$：MLP 内部与 KV cache 的**在线**旋转——论文**保留它们为 Hadamard**，不学习，因为在线执行必须走 FHT。
 
-- 任意反对称矩阵 $$A$$ 经 Cayley 变换得到的 $$Q$$ **必然正交**——约束被自动满足，梯度下降可以放心跑；
-- 梯度 $$\partial \mathcal{L}/\partial A$$ 可以通过 Cayley 变换的微分链式法则求得（或数值近似）；
-- 量化函数不可导，梯度用**直通估计器（STE）**回传：前向走真实的量化取整，反向把量化当恒等映射。
+所以优化目标只针对 $$R_1, R_2$$，约束在 Stiefel 流形（正交矩阵集合）上：
 
-优化规模：LLaMA-2 7B 有 32 层，每层 3 个旋转矩阵（输入 + attention 输出 + MLP 输出），加嵌入层 1 个，共 **97 个待优化旋转矩阵**，每个都是 $$4096\times4096$$。参数总量约 16 亿——比模型本身还大？不，注意这些矩阵**只在校准阶段存在**，推理时它们是固定的、且可以吸收进权重。训练成本论文报告为单卡 A100 数小时量级，远低于一次全量微调。
+$$\min_{R_1,R_2 \in \mathcal{M}}\;\; \mathcal{L}_{\mathrm{Q}}(R_1,R_2 \mid W,X),\qquad \mathcal{M}=\lbrace R \mid R^{\mathsf{T}}R = I\rbrace$$
 
-**初始化**：SpinQuant 用 QuaRot 的 Hadamard 旋转（或随机正交矩阵）做初始化，再在校准集上精调。论文的消融显示：即使从随机正交初始化出发，学习后的旋转也显著优于固定 Hadamard——说明“学习”本身是关键，初始化只要保证正交即可。
+**为什么不能直接更新 $$R$$**。普通梯度步 $$R_{t+1}=R_t-\eta\nabla_R\mathcal{L}$$ 会破坏 $$R^{\mathsf{T}}R=I$$。Cayley 变换提供一条留在流形上的更新路径：不直接优化 $$R$$，而是用一个反对称的梯度投影 $$Y=-Y^{\mathsf{T}}$$ 构造更新量
+
+$$\Delta R(Y) \;=\; \Big(I-\tfrac{\alpha}{2}Y\Big)^{-1}\Big(I+\tfrac{\alpha}{2}Y\Big),\qquad R_{t+1} = \Delta R(Y)\,R_t$$
+
+其中 $$Y=\hat G-\hat G^{\mathsf{T}}$$，$$\hat G$$ 是 loss 对 $$R$$ 的梯度经预处理后的投影。先验证 $$\Delta R$$ 正交：记 $$C=I-\tfrac{\alpha}{2}Y$$、$$D=I+\tfrac{\alpha}{2}Y=C^{\mathsf{T}}$$（因 $$Y^{\mathsf{T}}=-Y$$），而 $$C$$ 与 $$D$$ 都是 $$Y$$ 的多项式、彼此可交换，故
+
+$$(\Delta R)^{\mathsf{T}}\Delta R \;=\; (C^{-1}D)^{\mathsf{T}}(C^{-1}D) \;=\; D^{-1}C\,C^{-1}D \;=\; I$$
+
+（论文里的方向是 $$(I-\alpha Y/2)^{-1}(I+\alpha Y/2)$$，与此处等价。）这一步说明**每一步更新后 $$R$$ 仍在流形上**。要区分三件事：Cayley **变换**是一个映射；Cayley **SGD** 是用它构造的流形优化器；SpinQuant 的**训练流程**则是在 STE 梯度下跑这个优化器。另需注明边界：标准 Cayley 参数化 $$Q=(I+A)(I-A)^{-1}$$ 覆盖不了特征值恰为 $$-1$$ 的正交矩阵，但作为局部更新方法无碍。
+
+**STE 的作用**。量化函数含 $$\mathrm{Round}$$、几乎处处梯度为零，梯度无法穿过。直通估计器（straight-through estimator）的处理是：前向照常做真实量化取整，反向把量化器当成恒等映射，让梯度原样回传。于是 STE 提供近似梯度 $$\hat G$$，Cayley SGD 用它更新反对称参数 $$Y$$——**量化负责制造优化目标，STE 负责让目标可导，Cayley 负责让更新不越出正交约束**，三者缺一不可。
+
+![SpinQuant 的 Cayley SGD 加 STE 训练闭环：前向量化、反向 STE、梯度投影与流形更新构成迭代](/assets/img/quant/fig3_cayley_ste_flow.svg)
+
+*图：自绘。流程对照 [arXiv:2405.16406](https://arxiv.org/abs/2405.16406) §3.2 与附录 A.3（许可 nonexclusive-distrib，未搬用原图）；生成脚本见[配套实验](https://github.com/lrypcy/ipynbs/tree/1ea9267/experiments/quantization/quarot_spinquant_rotation)。*
+
+上排是前向（真量化），下排是反向（从右往左）：损失经 STE 回传、投影成反对称矩阵、由 Cayley 更新成正交矩阵，再回到起点迭代。只有可吸收的 $$R_1,R_2$$ 在这个闭环里，在线的 $$R_3,R_4$$ 不参与。
+
+**训练规模**：被优化的只有 $$R_1$$（$$4096\times4096$$）和各 head 的 $$R_2$$（$$d_{\mathrm{head}}\times d_{\mathrm{head}}$$），远小于早先流传的“每层 3 个、共 97 个 $$4096\times4096$$ 矩阵”——那是把在线 Hadamard 也算成了可学习参数。这些矩阵只在校准期存在，收敛后吸收进权重，推理零额外参数。训练成本论文报告为 8×A100 数小时量级，远低于一次全量微调。
+
+**初始化**：SpinQuant 用 Hadamard 旋转（或随机正交矩阵）做初始化，再在校准集上精调。论文的消融显示：即使从随机正交初始化出发，学习后的旋转也显著优于固定 Hadamard——说明“学习”本身是关键，初始化只要保证正交即可。
 
 ## 3.3 与 QuaRot 的差异
 
 | 维度 | QuaRot | SpinQuant |
 | --- | --- | --- |
-| 旋转来源 | 固定 Hadamard / 随机正交 | **可学习**（Cayley 参数化 + 校准集优化） |
-| 推理时在线旋转 | 每 block 3 次 FHT | 同左（学到的 $$Q$$ 同样要求 $$O(d^2)$$ 或 FHT 加速） |
-| 权重吸收 | $$W' = QW$$（离线） | 同左 |
-| 额外成本 | 无 | 校准阶段数小时训练 |
+| 旋转来源 | 固定 Hadamard / 随机正交 | **可学习**（Cayley SGD + 校准集优化），但仅 $$R_1,R_2$$ |
+| 推理时在线旋转 | 每 block 3 次 FHT | **同左**：在线的 $$R_3,R_4$$ 仍是 Hadamard，未学习 |
+| 权重吸收 | $$W' = QW$$（离线） | $$R_1,R_2$$ 离线吸收，同左 |
+| 额外成本 | 无 | 校准阶段 8×A100 数小时训练 |
 | 量化目标 | 均匀 RTN | 均匀 RTN（旋转已为量化“定制”） |
-| KV cache | W4A4KV4 | W4A4KV4（论文同样覆盖） |
+| KV cache | W4A4KV4 | W4A4KV4（$$R_4$$ 为在线 Hadamard） |
 | 精度 | 7B/70B 退化 ~2% | 进一步缩小，70B 逼近无损 |
 
-**一个重要的工程细节**：SpinQuant 学到的 $$Q$$ 是**稠密矩阵**，不再有 Hadamard 的蝶形结构。推理时若在线执行 $$xQ^{\mathsf{T}}$$，代价是 $$O(d^2)$$ 而不是 $$O(d\log d)$$——这会吃掉全部收益。SpinQuant 的解法是：**把学到的 $$Q$$ 吸收进权重，让在线旋转只发生在无法吸收的位置**（残差流边界，即 QuaRot 中那 3 处）；对必须在线的位置，论文用“Hadamard + 稀疏修正”或直接接受小矩阵的 $$O(d^2)$$ 代价（因为只有 3 处，且 $$d=4096$$ 时 $$d^2$$ 与相邻 matmul 同量级，占比仍可控）。实际上 SpinQuant 论文报告，学到的旋转在 70B 上仍保持与 QuaRot 相当的推理开销。
+**一个重要的工程细节**：SpinQuant 学到的旋转是**稠密矩阵**，没有 Hadamard 的蝶形结构——若把学到的 $$Q$$ 放到在线位置，代价是 $$O(d^2)$$ 而非 $$O(d\log d)$$，会吃掉全部收益。论文的做法是按“能否吸收”分工：**可吸收的位置（$$R_1,R_2$$）学习稠密旋转，离线融进权重，推理零成本；必须在线的位置（$$R_3,R_4$$）保留 Hadamard，走 FHT**。因此 SpinQuant 与 QuaRot 的在线推理开销同构，学习旋转不额外增加推理 FLOPs——这是它能落地的前提。论文还给出一个更省事的变体 $$\mathrm{SpinQuant}_{\mathrm{no\ had}}$$：只学可吸收的 $$R_1,R_2$$、完全去掉在线旋转，用于 W4A8KV8 等激活位宽较宽的场景，在 Mistral-7B 上把零样本退化从 12.1 压到 1.6。
+
+顺带修正一个流传的说法：随机旋转之间并非等价。论文在 LLaMA-2 7B 上做 100 次随机旋转试验，零样本推理平均准确率**最好与最差相差 13 个点**；随机 Hadamard 整体优于一般随机旋转，但方差仍不可忽略。这正是“坐标系选择本身值得优化”的直接证据——旋转方向对量化性能的影响巨大，SpinQuant 把这件事变成了可解的优化问题。
 
 ## 3.4 实验结果
 
@@ -294,7 +360,7 @@ $$Q = (I + A)\,(I - A)^{-1},\qquad A = -A^{\mathsf{T}} \in \mathbb{R}^{d\times d
 | LLaMA-2 13B | ≈ 4.88 | ≈ 4.96 | ≈ 4.91 | 挽回 ~60% 退化 |
 | LLaMA-2 70B | ≈ 3.12 | ≈ 3.20 | ≈ 3.13 | 挽回 ~90% 退化 |
 
-> 注：以上为论文图表的近似读数，精确值请以 arXiv:2405.16465 原文 Table 为准。
+> 注：以上为论文图表的近似读数，精确值请以 arXiv:2405.16406 原文 Table 为准。
 
 三个值得注意的结论：
 
@@ -344,13 +410,13 @@ QuaRot、SpinQuant 与第 10 篇的 SmoothQuant 同属“**变换类**”PTQ：�
 
 **② 是否需要校准数据**。这是 QuaRot 相对 SpinQuant/SmoothQuant 的独特优势：Hadamard 是数据无关的，**零校准、零训练**，拿来即用。对“不想碰校准集”（数据合规、快速上线）的场景，QuaRot 几乎是唯一选择；SpinQuant 则用数小时训练换来 1-2% 的精度提升，适合精度敏感、可离线校准的场景。
 
-**③ 与 GPTQ/AWQ 的叠加关系**。三者都不与 GPTQ/AWQ 互斥：SmoothQuant 之后可以再跑 GPTQ（这是 AWQ 的路线）；QuaRot/SpinQuant 之后同样可以再跑 GPTQ（旋转把 Hessian 对角化后，GPTQ 的逐列优化更高效）。实际上 QuaRot 论文的消融就展示了“旋转 + GPTQ”的叠加收益。第 6 章批判部分会讨论这条组合路线为何仍未成为主流。
+**③ 与 GPTQ/AWQ 的叠加关系**。三者都不与 GPTQ/AWQ 互斥：SmoothQuant 之后可以再跑 GPTQ（这是 AWQ 的路线）；QuaRot/SpinQuant 之后同样可以再跑 GPTQ（旋转改善 Hessian 的 incoherence 后，逐列优化更高效）。实际上 QuaRot 论文的消融就展示了“旋转 + GPTQ”的叠加收益，SpinQuant 论文 §4.3.2 也验证了学习旋转与 GPTQ 兼容。第 6 章批判部分会讨论这条组合路线为何仍未成为主流。
 
 ## 4.2 部署代价：在线旋转的完整账单
 
 把“旋转方法部署”的总代价拆开看，比论文里“~1% 开销”的表述复杂得多：
 
-**计算侧（FLOPs）**：每 block 3 次 FHT ≈ $$3d\log_2 d$$，对 $$d=4096$$ 约 $$1.5\times10^5$$ FLOPs，对比每 block 约 $$2.4\times10^8$$ 的 matmul FLOPs，占比 <0.1%——**计算侧确实免费**。
+**计算侧（FLOPs）**：每 block 3 次 FHT ≈ $$3(d/2)\log_2 d$$，对 $$d=4096$$ 约 $$7.4\times10^4$$ 次蝶形运算，对比每 block 约 $$2.4\times10^8$$ 的 matmul FLOPs，占比 <0.1%——**计算侧确实免费**。
 
 **访存侧（HBM 带宽）**：每次在线旋转要读入 $$d$$ 个激活值、写出 $$d$$ 个新值。若不做 kernel 融合，3 次旋转 × 每 token 每层，在长序列（$$s=4096$$）下就是 $$3 \times 32 \text{ 层} \times 4096 \times 4096 \times 4\text{B} \approx 6.4\text{GB}$$ 的额外 HBM 流量——这可不是 1%。**必须把 FHT 融合进相邻 kernel**（LayerNorm+FHT 融合、残差加+FHT 融合），让旋转的数据停留在寄存器/SMEM 里。融合后访存开销趋近于零，但这要求对每个算子对写定制 kernel。
 
@@ -475,13 +541,13 @@ print(f"旋转带来的误差下降：{err_plain / err_rot:.0f} 倍")
 W4A4 输出相对 MSE：无旋转 0.4123（41.23%） → 旋转后 0.00351（0.351%）
 ```
 
-（具体数值受随机种子影响略有波动，但量级稳定：动态范围收缩 ~12 倍，W4A4 误差下降 100 倍以上。）
+（具体数值受随机种子影响略有波动，但量级稳定：动态范围收缩 ~12 倍，W4A4 误差下降 100 倍以上。**这是合成高斯探针上的相对 MSE，不是真实模型的 PPL 改善**；探针只验证“旋转摊薄 outlier → 量化误差下降”的因果链，不能外推到真实权重分布与下游精度。）
 
 三行输出对应本文三个核心论点：
 
 1. **FHT 正确性**：$$O(n\log n)$$ 蝶形实现与 $$O(n^2)$$ 直接矩阵乘逐位一致，证明快速算法没有损失；
 2. **outlier 摊薄**：旋转前激活顶格坐标 71.6、动态范围 38.9；旋转后顶格 7.3、动态范围 3.3——outlier 被均匀分到所有坐标，恰好落进 4bit（15 个正电平，步长为 max/7）能容纳的范围；
-3. **W4A4 可行**：旋转让输出相对 MSE 从 41% 降到 0.35%，下降约 117 倍。注意这里**没有任何** GPTQ 式补偿、没有任何逐列优化，纯粹是“换坐标系”的功劳——与 QuaRot 论文“朴素 RTN 即达到接近 FP16 精度”的结论一致。
+3. **W4A4 可行**：旋转让输出相对 MSE 从 41% 降到 0.35%，下降约 117 倍。注意这里**没有任何** GPTQ 式补偿、没有任何逐列优化，纯粹是“换坐标系”的功劳——这个方向性与 QuaRot 论文“朴素 RTN 即达到接近 FP16 精度”的观察一致，但合成探针的误差下降幅度不等于真实模型困惑度的改善幅度（见 §5 末尾的限定）。
 
 想进一步实验的读者可以：把 `H` 换成随机正交矩阵（对高斯矩阵做 QR 分解取 $$Q$$）对比效果；把激活 outlier 换成“随 token 出现/消失”的动态 outlier 观察退化；或者把 `quantize` 换成 GPTQ 风格的逐列优化，验证“旋转 + GPTQ”的叠加收益。
 
@@ -542,7 +608,7 @@ W4A4 输出相对 MSE：无旋转 0.4123（41.23%） → 旋转后 0.00351（0.3
 
 ## 6.6 展望
 
-1. **旋转 + GPTQ/AWQ 的组合标准化**：旋转把 Hessian 对角化后，GPTQ 的逐列优化更高效、“旋转 + AWQ” 也能消除 AWQ 对激活尺度的敏感性。这条组合路线的精度天花板远高于单用任一方法，缺的只是工程封装。
+1. **旋转 + GPTQ/AWQ 的组合标准化**：旋转改善 Hessian 的 incoherence 后，GPTQ 的逐列优化更高效、“旋转 + AWQ” 也能消除 AWQ 对激活尺度的敏感性。这条组合路线的精度天花板远高于单用任一方法，缺的只是工程封装。
 2. **旋转融入工具链默认流程**：把“旋转预处理”做成量化工具的一个标准 pass（像 AWQ 的 scale 搜索一样），用户无感获得 SOTA 精度。
 3. **硬件路线收敛**：MXFP4/FP4 原生支持成熟后，旋转方法的重心会从“让 4bit 能跑”转向“让 4bit 跑得更准”，与硬件格式互补而非竞争。
 
@@ -553,7 +619,7 @@ W4A4 输出相对 MSE：无旋转 0.4123（41.23%） → 旋转后 0.00351（0.3
 **本文核心文献**
 
 - QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs — Saleh Ashkboos 等，arXiv:2404.00456，ICML 2024
-- SpinQuant: LLM Quantization with Learned Rotations — Zechun Liu 等，arXiv:2405.16465，ICLR 2025
+- SpinQuant: LLM Quantization with Learned Rotations — Zechun Liu 等，arXiv:2405.16406，ICLR 2025
 
 **系列内关联文章（对应文献）**
 
