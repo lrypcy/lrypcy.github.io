@@ -89,6 +89,14 @@ $$\mathbb{E}_Q\big[\,\mathrm{Var}(x'_i)\,\big] \;=\; \mathbb{E}_Q\big[q_i^{\math
 
 这是**期望意义**下的结论：单次随机旋转后各坐标方差仍有波动，并非严格相等。旋转把激活分布**推向各向同性**（isotropize in expectation）：坐标方差的期望趋于一致，量化步长不再被少数“宽动态范围”的坐标系统性拖累。权重一侧同理——对权重矩阵 $$W$$ 施加 $$W' = QW$$，各行范数、各列范数在期望上趋于均匀，权重 outlier 也被摊薄。
 
+论文用真实模型的激活分布验证了这件事：
+
+![SpinQuant 论文 Figure 2：LLaMA-2 7B 旋转前后的激活分布对比，旋转前少数通道有巨大 outlier，旋转后被摊薄](/assets/img/quant/spinquant_figure2_screenshot.png)
+
+*图源：Liu et al., [SpinQuant](https://arxiv.org/abs/2405.16406) Figure 2，论文见 [HTML 版](https://arxiv.org/html/2405.16406v3)S2.F2；arXiv nonexclusive-distrib 许可，此处为论文原图渲染后的截图、未改动内容。*
+
+左两幅是 MHSA 输入、右两幅是 FFN 输入：旋转前纵轴高达 18（outlier 通道），旋转后降到约 2.5，与正常通道同量级——这正是上文“动态范围从 $$M$$ 缩到 $$M/\sqrt{d}$$”在真实模型上的样子。
+
 **与 SmoothQuant 的关系**：第 10 篇的 SmoothQuant 本质是“对角变换”（$$x \cdot \text{diag}(s)$$，把激活 outlier 迁移到权重），只处理“激活大、权重小”这一种对齐模式，且变换矩阵必须是对角的（否则改变输出结构）。旋转是它的推广：用**满秩正交变换**同时处理权重和激活两侧的 outlier，且由于正交性**严格不改变输出**——这是对角平滑做不到的（平滑后需要额外补偿）。
 
 ## 1.3 与 LLM.int8() 的呼应
@@ -315,7 +323,13 @@ $$\min_{Q}\;\; \mathcal{L}_{\text{quant}}(Q) \;=\; \mathbb{E}_{x\in\mathcal{D}_{
 - $$R_3$$：attention 的 Q/K 旋转，**仅在量化 KV cache 时启用**；
 - $$R_4$$：MLP 最后一个投影（down_proj）输入的旋转。
 
-$$R_3$$、$$R_4$$ 处在在线位置、无法吸收进权重——论文**保留它们为 Hadamard**、不学习，因为在线执行必须走 FHT。
+$$R_3$$、$$R_4$$ 处在在线位置、无法吸收进权重——论文**保留它们为 Hadamard**、不学习，因为在线执行必须走 FHT。四个旋转在 block 里的确切位置见下图：
+
+![SpinQuant 论文 Figure 1：transformer block 内的旋转布局，R1/R2 可合并进权重，R3/R4 为在线旋转，并标出 KV cache 与激活量化位置](/assets/img/quant/spinquant_figure1_screenshot.png)
+
+*图源：Liu et al., [SpinQuant](https://arxiv.org/abs/2405.16406) Figure 1，论文见 [HTML 版](https://arxiv.org/html/2405.16406v3)S1.F1；arXiv nonexclusive-distrib 许可，此处为论文原图渲染后的截图、未改动内容。*
+
+图里紫色实框的 $$R_1,R_2$$ 是可合并旋转（离线吸收），虚线框的 $$R_3,R_4$$ 是在线旋转；斜线填充块标出了 KV cache 与激活量化的插入点。(b) 是 attention 分支、(c) 是 FFN 分支，(a) 则给出残差流层面的整体视图——这比 §2.3 的自绘示意图多了量化位置与分支细节。
 
 所以优化目标只针对 $$R_1, R_2$$，约束在 Stiefel 流形（正交矩阵集合）上：
 
