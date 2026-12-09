@@ -393,6 +393,15 @@ series:
     prefixes: [flex-attention-]
     desc: 2 篇。01 编程模型：score_mod / mask_mod 的可编程边界、online softmax 为什么能吃下任意逐点修正、反向如何用 joint graph 自动生成、PagedAttention 与 FlexDecoding，以及三类不可表达的修正。02 BlockMask 工程：构造成本的 8192 MiB → 64 MiB 那笔账、确定性与 FlexDecoding 独立孤岛、`kv_num_blocks` 到「每块处理时间」的粒度换算，以及与 torch.compile 后端调度的衔接。两条线合起来回答「五花八门的注意力变体能不能只写几行 Python」与「写出来之后这笔开销到底花在哪」。
 
+  - id: flashattn
+    name: FlashAttention：IO-aware 的注意力
+    short: FlashAttention
+    category: 算子开发
+    layer: 2
+    order: 14
+    prefixes: [flashattn-]
+    desc: 01 IO-aware 原理：标准注意力为什么被 S/P 的 HBM 往返拖慢、分块让中间矩阵从不物化、在线 Softmax 三变量递推的逐位手算、反向只存 L 的重计算、三代 FA 的并行与异步演进。回答「不改变数学结果，加速到底从哪来」。
+
   - id: sampling
     name: PyTorch 采样实现深读
     short: 采样实现
@@ -436,6 +445,8 @@ links:
   - { from: data-pipeline, to: dist-train, label: 数据切分与加载是数据并行的前置 }
   - { from: dist-train, to: fault-tolerance, label: 故障恢复建立在并行策略之上 }
   - { from: compiler,  to: op,         label: torch.compile / Triton 生成 Kernel }
+  - { from: op,        to: flashattn,  label: 融合与在线算法在注意力算子上的标志性落地 }
+  - { from: flashattn, to: flex-attention, label: FlashAttention 是 FlexAttention 可编程变体的底座内核 }
   - { from: op,        to: dist-train, label: 通信与融合 Kernel }
   - { from: compiler,  to: dist-train, label: 图切分与并行 Pass }
   - { from: compiler,  to: quant,      label: 图改写与融合承载量化 Pass }
