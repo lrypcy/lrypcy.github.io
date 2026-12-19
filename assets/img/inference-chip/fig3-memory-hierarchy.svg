@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="540" viewBox="0 0 1000 540" font-family="PingFang SC, Helvetica, Arial, sans-serif">
+<rect width="1000" height="540" fill="#ffffff"/>
+<text x="28" y="34" font-size="20" font-weight="600" fill="#1f2937">存储层次：容量、距离与搬运能量</text>
+<text x="28" y="56" font-size="12.5" fill="#6b7280">量级对照 Horowitz, ISSCC 2014 的 45 nm 数据；金字塔为结构示意，非某款芯片的实测配置</text>
+<path d="M180.0,150.0 L420.0,150.0 L451.0,200.0 L149.0,200.0 Z" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="300.0" y="174.0" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="600">寄存器 / 累加器</text>
+<text x="300.0" y="192.0" font-size="11" fill="#6b7280" text-anchor="middle" font-weight="normal">最小 · 最快</text>
+<path d="M149.0,215.0 L451.0,215.0 L482.0,265.0 L118.0,265.0 Z" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="300.0" y="239.0" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="600">片上 SRAM / scratchpad</text>
+<text x="300.0" y="257.0" font-size="11" fill="#6b7280" text-anchor="middle" font-weight="normal">容量受面积约束</text>
+<path d="M118.0,280.0 L482.0,280.0 L513.0,330.0 L87.0,330.0 Z" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="300.0" y="304.0" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="600">末级缓存 / 统一内存</text>
+<text x="300.0" y="322.0" font-size="11" fill="#6b7280" text-anchor="middle" font-weight="normal">中等带宽</text>
+<path d="M87.0,345.0 L513.0,345.0 L544.0,395.0 L56.0,395.0 Z" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="300.0" y="369.0" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="600">DRAM / HBM</text>
+<text x="300.0" y="387.0" font-size="11" fill="#6b7280" text-anchor="middle" font-weight="normal">最大 · 最慢 · 最贵</text>
+<line x1="300.0" y1="118.0" x2="300.0" y2="144.0" stroke="#1f2937" stroke-width="1.6"/><path d="M300.0,144.0 L297.1,137.6 L302.9,137.6 Z" fill="#1f2937"/>
+<text x="316.0" y="134.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">算术单元</text>
+<text x="300.0" y="425.0" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">向下：容量 ↑、延迟 ↑、每次访问能量 ↑</text>
+<line x1="620.0" y1="410.0" x2="920.0" y2="410.0" stroke="#1f2937" stroke-width="1.4"/>
+<text x="620.0" y="140.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="600">单次 32 位访问的能量（pJ，对数轴）</text>
+<line x1="671.9" y1="150.0" x2="671.9" y2="410.0" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3,4"/>
+<text x="671.9" y="432.0" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">0.1</text>
+<line x1="744.6" y1="150.0" x2="744.6" y2="410.0" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3,4"/>
+<text x="744.6" y="432.0" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">1</text>
+<line x1="817.3" y1="150.0" x2="817.3" y2="410.0" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3,4"/>
+<text x="817.3" y="432.0" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">10</text>
+<line x1="890.0" y1="150.0" x2="890.0" y2="410.0" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3,4"/>
+<text x="890.0" y="432.0" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">100</text>
+<line x1="962.7" y1="150.0" x2="962.7" y2="410.0" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3,4"/>
+<text x="962.7" y="432.0" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">1000</text>
+<text x="620.0" y="170.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">32 位加法</text>
+<rect x="650.0" y="178.0" width="21.9" height="20.0" rx="3" fill="#0f766e"/>
+<text x="679.9" y="193.0" font-size="12" fill="#0f766e" text-anchor="start" font-weight="600">0.1 pJ</text>
+<text x="620.0" y="242.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">32 位 SRAM 读取</text>
+<rect x="650.0" y="250.0" width="145.4" height="20.0" rx="3" fill="#2563eb"/>
+<text x="803.4" y="265.0" font-size="12" fill="#2563eb" text-anchor="start" font-weight="600">5 pJ</text>
+<text x="620.0" y="314.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">32 位 DRAM 读取</text>
+<rect x="650.0" y="322.0" width="298.6" height="20.0" rx="3" fill="#dc2626"/>
+<text x="956.6" y="337.0" font-size="12" fill="#dc2626" text-anchor="start" font-weight="600">640 pJ</text>
+<rect x="610.0" y="456.0" width="340.0" height="52.0" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="1.4"/>
+<text x="624.0" y="478.0" font-size="12.3" fill="#b45309" text-anchor="start" font-weight="600">算术与 DRAM 搬运相差三到四个数量级</text>
+<text x="624.0" y="498.0" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">融合 / 分块改变的是距离，不是计算量</text>
+</svg>

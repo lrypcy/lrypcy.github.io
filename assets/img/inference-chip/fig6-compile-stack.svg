@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="570" viewBox="0 0 1000 570" font-family="PingFang SC, Helvetica, Arial, sans-serif">
+<rect width="1000" height="570" fill="#ffffff"/>
+<text x="28" y="34" font-size="20" font-weight="600" fill="#1f2937">编译链路：把约束固化成执行计划</text>
+<text x="28" y="56" font-size="12.5" fill="#6b7280">结构对照 MorphArc compiler guide 的 IR / pass / target 与 decoder deployment 的 rank 计划</text>
+<rect x="28.0" y="88.0" width="620.0" height="66.0" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="46.0" y="114.0" font-size="14" fill="#2563eb" text-anchor="start" font-weight="600">形状绑定</text>
+<text x="46.0" y="138.0" font-size="11.8" fill="#1f2937" text-anchor="start" font-weight="normal">--bind：每个专门化静态确定形状，编译后循环里没有运行时形状算术</text>
+<line x1="338.0" y1="154.0" x2="338.0" y2="166.0" stroke="#6b7280" stroke-width="1.6"/><path d="M338.0,166.0 L335.1,159.6 L340.9,159.6 Z" fill="#6b7280"/>
+<rect x="28.0" y="166.0" width="620.0" height="66.0" rx="6" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
+<text x="46.0" y="192.0" font-size="14" fill="#0f766e" text-anchor="start" font-weight="600">图与 SSA IR</text>
+<text x="46.0" y="216.0" font-size="11.8" fill="#1f2937" text-anchor="start" font-weight="normal">有序输入 · 拓扑有序定义 · 类型化值与使用计数 · 剪掉 dead instruction</text>
+<line x1="338.0" y1="232.0" x2="338.0" y2="244.0" stroke="#6b7280" stroke-width="1.6"/><path d="M338.0,244.0 L335.1,237.6 L340.9,237.6 Z" fill="#6b7280"/>
+<rect x="28.0" y="244.0" width="620.0" height="66.0" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+<text x="46.0" y="270.0" font-size="14" fill="#7c3aed" text-anchor="start" font-weight="600">Pass 流水线</text>
+<text x="46.0" y="294.0" font-size="11.8" fill="#1f2937" text-anchor="start" font-weight="normal">公共子表达式消除 · 单使用者 producer 融合 · 相邻空闲 arena 合并</text>
+<line x1="338.0" y1="310.0" x2="338.0" y2="322.0" stroke="#6b7280" stroke-width="1.6"/><path d="M338.0,322.0 L335.1,315.6 L340.9,315.6 Z" fill="#6b7280"/>
+<rect x="28.0" y="322.0" width="620.0" height="66.0" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="1.4"/>
+<text x="46.0" y="348.0" font-size="14" fill="#b45309" text-anchor="start" font-weight="600">内存规划与调度</text>
+<text x="46.0" y="372.0" font-size="11.8" fill="#1f2937" text-anchor="start" font-weight="normal">先分配结果再释放操作数 · 最小可容纳空闲区间 · 每次调用独占 arena</text>
+<rect x="672.0" y="88.0" width="300.0" height="300.0" rx="8" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1.4"/>
+<text x="690.0" y="116.0" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="600">两条独立的正确性路径</text>
+<text x="690.0" y="146.0" font-size="12" fill="#0f766e" text-anchor="start" font-weight="600">① 每阶段后校验图</text>
+<text x="690.0" y="168.0" font-size="11.3" fill="#6b7280" text-anchor="start" font-weight="normal">保持输入顺序、输出名与形状</text>
+<text x="690.0" y="204.0" font-size="12" fill="#2563eb" text-anchor="start" font-weight="600">② 最终输出对照原始展开图</text>
+<text x="690.0" y="226.0" font-size="11.3" fill="#6b7280" text-anchor="start" font-weight="normal">仅靠签名检查无法建立数值等价</text>
+<text x="690.0" y="262.0" font-size="11.5" fill="#1f2937" text-anchor="start" font-weight="normal">decoder：reference.py 用稠密 NumPy</text>
+<text x="690.0" y="284.0" font-size="11.5" fill="#1f2937" text-anchor="start" font-weight="normal">从源权重重算每个完整前缀</text>
+<text x="690.0" y="316.0" font-size="11.3" fill="#6b7280" text-anchor="start" font-weight="normal">验证分块 prefill 与带缓存 decode</text>
+<text x="690.0" y="348.0" font-size="11.3" fill="#6b7280" text-anchor="start" font-weight="normal">误差口径：最大相对 L2 + top-1</text>
+<text x="28.0" y="424.0" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="600">四类 target</text>
+<rect x="28.0" y="440.0" width="146.0" height="60.0" rx="5" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
+<text x="101.0" y="464.0" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="600">loops</text>
+<text x="101.0" y="486.0" font-size="10.8" fill="#1f2937" text-anchor="middle" font-weight="normal">MLIR scf → LLVM IR</text>
+<rect x="186.0" y="440.0" width="146.0" height="60.0" rx="5" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
+<text x="259.0" y="464.0" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="600">cpu</text>
+<text x="259.0" y="486.0" font-size="10.8" fill="#1f2937" text-anchor="middle" font-weight="normal">dispatch + NEON</text>
+<rect x="344.0" y="440.0" width="146.0" height="60.0" rx="5" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
+<text x="417.0" y="464.0" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="600">metal</text>
+<text x="417.0" y="486.0" font-size="10.8" fill="#1f2937" text-anchor="middle" font-weight="normal">同一 ABI + Metal</text>
+<rect x="502.0" y="440.0" width="146.0" height="60.0" rx="5" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
+<text x="575.0" y="464.0" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="600">vm</text>
+<text x="575.0" y="486.0" font-size="10.8" fill="#1f2937" text-anchor="middle" font-weight="normal">MARC 寄存器字节码</text>
+<rect x="672.0" y="440.0" width="300.0" height="60.0" rx="5" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+<text x="822.0" y="464.0" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="600">decoder 前端</text>
+<text x="822.0" y="486.0" font-size="11.2" fill="#1f2937" text-anchor="middle" font-weight="normal">每 rank Program + 共享 manifest</text>
+<text x="28.0" y="536.0" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">成本模型：逐节点 max(工作 / 峰值算力, 最少字节 / 带宽) + 启动开销，沿串行时钟推进。</text>
+</svg>
