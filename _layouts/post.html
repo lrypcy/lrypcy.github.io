@@ -148,22 +148,32 @@ layout: default
   </div>
 </article>
 
-<!-- 精简悬浮阅读控制坞：正文宽度 + 字号 + 专注模式 + 大纲显隐 + 评论抽屉 + 回到顶部 -->
+<!-- 自动折叠悬浮阅读控制坞：平时收起为极简图标，悬停/点击展开，滚动或移开自动收起 -->
 <div class="read-ctrl" id="readCtrl" hidden role="toolbar" aria-label="阅读设置">
-  <div class="read-ctrl-group" role="group" aria-label="正文宽度">
-    <button class="read-ctrl-btn" type="button" data-width="narrow" title="窄幅：专著行宽">窄</button>
-    <button class="read-ctrl-btn" type="button" data-width="normal" title="标准宽度">标</button>
-    <button class="read-ctrl-btn" type="button" data-width="wide" title="宽幅：展开宽表格与代码">宽</button>
+  <div class="read-ctrl-drawer" id="readCtrlDrawer">
+    <div class="read-ctrl-group" role="group" aria-label="正文宽度">
+      <button class="read-ctrl-btn" type="button" data-width="narrow" title="窄幅：专著行宽">窄</button>
+      <button class="read-ctrl-btn" type="button" data-width="normal" title="标准宽度">标</button>
+      <button class="read-ctrl-btn" type="button" data-width="wide" title="宽幅：展开宽表格与代码">宽</button>
+    </div>
+
+    <div class="read-ctrl-group read-ctrl-font" role="group" aria-label="字号调节">
+      <button class="read-ctrl-btn" type="button" id="fontDown" title="缩小字号" aria-label="缩小字号">A−</button>
+      <button class="read-ctrl-btn" type="button" id="fontUp" title="放大字号" aria-label="放大字号">A+</button>
+    </div>
+
+    <button class="read-ctrl-btn read-ctrl-pill" type="button" id="focusToggle" title="专注阅读模式 (F)" aria-pressed="false">专注</button>
+    <button class="read-ctrl-btn read-ctrl-pill read-ctrl-side" type="button" id="sidebarToggle" title="显示 / 隐藏右侧大纲">大纲</button>
+    <button class="read-ctrl-btn read-ctrl-pill" type="button" id="commentsDockBtn" title="打开侧滑讨论抽屉">评论</button>
   </div>
 
-  <div class="read-ctrl-group read-ctrl-font" role="group" aria-label="字号调节">
-    <button class="read-ctrl-btn" type="button" id="fontDown" title="缩小字号" aria-label="缩小字号">A−</button>
-    <button class="read-ctrl-btn" type="button" id="fontUp" title="放大字号" aria-label="放大字号">A+</button>
-  </div>
-
-  <button class="read-ctrl-btn read-ctrl-pill" type="button" id="focusToggle" title="专注阅读模式 (F)" aria-pressed="false">专注</button>
-  <button class="read-ctrl-btn read-ctrl-pill read-ctrl-side" type="button" id="sidebarToggle" title="显示 / 隐藏右侧大纲">大纲</button>
-  <button class="read-ctrl-btn read-ctrl-pill" type="button" id="commentsDockBtn" title="打开侧滑讨论抽屉">评论</button>
+  <button class="read-ctrl-fab" type="button" id="readCtrlFab" aria-expanded="false" aria-controls="readCtrlDrawer" title="阅读设置" aria-label="展开或收起阅读设置">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="currentColor"/>
+      <line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="currentColor"/>
+      <line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2" fill="currentColor"/>
+    </svg>
+  </button>
 
   <button class="read-ctrl-top" type="button" id="backToTop" title="回到顶部" aria-label="回到顶部" hidden>
     <svg class="top-ring" viewBox="0 0 36 36" aria-hidden="true">
@@ -335,6 +345,65 @@ layout: default
       }
     };
 
+    /* 自动折叠行为：悬停/点击展开，移开、开始滚动、点击外部或无操作后自动收起 */
+    var fabBtn = document.getElementById('readCtrlFab');
+    var collapseTimer = 0;
+    var hovered = false;
+    var hoverOpenedAt = 0;
+    var openScrollY = 0;
+    var canHover = window.matchMedia && window.matchMedia('(hover: hover)').matches;
+
+    function setOpen(on) {
+      clearTimeout(collapseTimer);
+      ctrl.classList.toggle('is-open', !!on);
+      if (fabBtn) fabBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
+      if (on) {
+        openScrollY = window.scrollY || 0;
+        if (!hovered) {
+          collapseTimer = setTimeout(function () { if (!hovered) setOpen(false); }, 3200);
+        }
+      }
+    }
+
+    function scheduleCollapse(ms) {
+      clearTimeout(collapseTimer);
+      collapseTimer = setTimeout(function () { setOpen(false); }, ms);
+    }
+
+    if (fabBtn) {
+      fabBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (ctrl.classList.contains('is-open') && Date.now() - hoverOpenedAt < 450) {
+          return;
+        }
+        setOpen(!ctrl.classList.contains('is-open'));
+      });
+    }
+    if (canHover) {
+      ctrl.addEventListener('mouseenter', function () {
+        var wasOpen = ctrl.classList.contains('is-open');
+        hovered = true;
+        clearTimeout(collapseTimer);
+        if (!wasOpen) hoverOpenedAt = Date.now();
+        setOpen(true);
+      });
+      ctrl.addEventListener('mouseleave', function () {
+        hovered = false;
+        scheduleCollapse(420);
+      });
+    }
+    ctrl.addEventListener('click', function () {
+      if (ctrl.classList.contains('is-open') && !hovered) {
+        scheduleCollapse(2600);
+      }
+    });
+    document.addEventListener('click', function (e) {
+      if (ctrl.classList.contains('is-open') && !ctrl.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && ctrl.classList.contains('is-open')) setOpen(false);
+    });
+
     var topBtn = document.getElementById('backToTop');
     var ring = document.getElementById('topRingFill');
     var footer = document.querySelector('.footer');
@@ -344,10 +413,14 @@ layout: default
       ring.style.strokeDashoffset = CIRC;
     }
     function syncTop() {
+      var y = window.scrollY || 0;
+      if (ctrl.classList.contains('is-open') && !hovered && Math.abs(y - openScrollY) > 36) {
+        setOpen(false);
+      }
       var max = document.documentElement.scrollHeight - window.innerHeight;
-      var pct = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      var pct = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
       if (topBtn) {
-        topBtn.hidden = window.scrollY < 320;
+        topBtn.hidden = y < 320;
         if (ring) ring.style.strokeDashoffset = String(CIRC * (1 - pct));
       }
       /* 滚动至页脚时，控制坞自动上抬避让页脚链接 */

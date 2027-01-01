@@ -37,13 +37,13 @@
   font-weight: 400;
   letter-spacing: 0.12em;
   line-height: 1;
-  color: var(--text);
+  color: var(--primary);
   text-decoration: none;
   white-space: nowrap;
   font-synthesis: none;
-  transition: color var(--transition);
+  transition: color var(--transition), opacity var(--dur-fast) ease;
 }
-.brand:hover { color: var(--primary); }
+.brand:hover { color: var(--primary-dark); }
 
 .site-nav { display: flex; align-items: center; }
 .menu {
@@ -1370,7 +1370,7 @@ html.post-wide body.page-post-detail .post-comments-section { max-width: 1020px;
 .comments-drawer-close:hover { color: var(--primary); border-color: var(--primary-border); }
 .comments-drawer-body { flex: 1; overflow-y: auto; padding: 18px; }
 
-/* ---------- 7. Floating Reading Command Dock ---------- */
+/* ---------- 7. Auto-Collapsing Floating Reading FAB & Dock ---------- */
 .read-ctrl {
   position: fixed;
   right: 20px;
@@ -1378,7 +1378,7 @@ html.post-wide body.page-post-detail .post-comments-section { max-width: 1020px;
   z-index: 95;
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 0;
   padding: 5px;
   border-radius: 999px;
   background: var(--surface-glass-strong);
@@ -1386,8 +1386,53 @@ html.post-wide body.page-post-detail .post-comments-section { max-width: 1020px;
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border-strong);
   box-shadow: var(--shadow-float);
+  transition: box-shadow var(--dur-mid) ease, border-color var(--dur-mid) ease;
 }
-.read-ctrl-group { display: inline-flex; align-items: center; padding: 2px; border-radius: 999px; background: var(--bg-subtle); }
+.read-ctrl.is-open {
+  gap: 5px;
+  border-color: var(--primary-border);
+}
+.read-ctrl-drawer {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transform: translateX(8px);
+  transition: max-width 280ms var(--ease-out), opacity 180ms ease, transform 240ms var(--ease-out);
+}
+.read-ctrl.is-open .read-ctrl-drawer {
+  max-width: 520px;
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+.read-ctrl-fab {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-2);
+  cursor: pointer;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease, transform 220ms var(--ease-out);
+}
+.read-ctrl-fab:hover {
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+.read-ctrl.is-open .read-ctrl-fab {
+  color: var(--primary);
+  background: var(--primary-soft);
+  border-color: var(--primary-border);
+}
+.read-ctrl-group { display: inline-flex; align-items: center; padding: 2px; border-radius: 999px; background: var(--bg-subtle); flex-shrink: 0; }
 .read-ctrl-btn {
   height: 28px; padding: 0 10px; border: none; border-radius: 999px;
   background: transparent; color: var(--text-light); font-size: 12px; font-weight: 500;
@@ -1395,7 +1440,7 @@ html.post-wide body.page-post-detail .post-comments-section { max-width: 1020px;
 }
 .read-ctrl-btn:hover:not(:disabled) { color: var(--text); background: var(--surface); }
 .read-ctrl-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-.read-ctrl-pill { height: 30px; padding: 0 11px; border: 1px solid var(--border); background: var(--surface); }
+.read-ctrl-pill { height: 30px; padding: 0 11px; border: 1px solid var(--border); background: var(--surface); flex-shrink: 0; }
 .read-ctrl-btn.is-active,
 .read-ctrl-pill.is-active {
   background: var(--primary);
@@ -1408,9 +1453,10 @@ html[data-theme="dark"] .read-ctrl-pill.is-active { color: #0a0d13; }
 .read-ctrl-side.is-off { color: var(--dim); }
 
 .read-ctrl-top {
-  position: relative; display: inline-grid; place-items: center; width: 32px; height: 32px;
-  padding: 0; border: none; border-radius: 50%; background: var(--surface); color: var(--text-2); cursor: pointer;
+  position: relative; flex-shrink: 0; display: inline-grid; place-items: center; width: 34px; height: 34px;
+  margin-left: 4px; padding: 0; border: none; border-radius: 50%; background: var(--surface); color: var(--text-2); cursor: pointer;
 }
+.read-ctrl.is-open .read-ctrl-top { margin-left: 0; }
 .read-ctrl-top:hover { color: var(--primary); }
 .top-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
 .top-ring-track { fill: none; stroke: var(--border); stroke-width: 2; }
@@ -2200,7 +2246,10 @@ html[data-theme="dark"] .pcy-quote-btn { color: #0a0d13; }
   .post-nav-next a, .post-nav-next .post-nav-flat { text-align: left; }
   .post-toc ul { grid-template-columns: 1fr; }
 
-  .read-ctrl { right: 12px; bottom: 12px; padding: 4px; gap: 4px; }
+  .read-ctrl { right: 12px; bottom: 12px; padding: 4px; }
+  .read-ctrl.is-open { gap: 4px; }
+  .read-ctrl-drawer { gap: 4px; }
+  .read-ctrl-fab, .read-ctrl-top { width: 32px; height: 32px; }
   .read-ctrl-font, .read-ctrl-side { display: none; }
   .read-ctrl-btn { padding: 0 8px; font-size: 11.5px; }
 
