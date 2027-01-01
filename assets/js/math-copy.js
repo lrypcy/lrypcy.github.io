@@ -57,6 +57,10 @@
   var toastTimer = 0;
 
   function toast(msg, bad) {
+    if (window.PCYToast) {
+      window.PCYToast.show(msg, !!bad);
+      return;
+    }
     if (!toastEl) {
       toastEl = document.createElement('div');
       toastEl.id = 'math-copy-toast';

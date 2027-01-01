@@ -1,4 +1,7 @@
-/* AI Infra 知识全景 · 首页交互 */
+/* AI Infra 知识全景 · 首页交互引擎
+   - 像素精确的 SVG 依赖曲线（自动裁剪至卡片边框、无畸变箭头）
+   - 上游支撑（Cobalt）/ 下游消费（Emerald）/ 前沿反哺（Amber）分色追踪
+   - 完整浅色 / 深色主题联动与相对路径抽屉导航 */
 (function(){
 const ROOT = document.querySelector(".atlas");
 if (!ROOT || !ROOT.querySelector("#heroStats")) return;
@@ -42,16 +45,27 @@ function hydrate(atlas, live){
   };
 }
 hydrate(ATLAS, LIVE);
-const SITE = "https://lrypcy.github.io";
-const COV = {2:"站内专题",1:"部分涉及",0:"站外补齐"};
-const COV_ORDER = [2,1,0];
-const INK = {
+
+const COV = {2:"站内专题", 1:"部分涉及", 0:"站外补齐"};
+const COV_ORDER = [2, 1, 0];
+
+const INK_LIGHT = {
   "#22d3ee":"#0e7490", "#2dd4bf":"#0f766e", "#34d399":"#047857",
-  "#60a5fa":"#2563eb", "#818cf8":"#4f46e5", "#a78bfa":"#7c3aed",
-  "#c084fc":"#9333ea", "#f472b6":"#db2777", "#fbbf24":"#b45309",
-  "#facc15":"#a16207", "#fb923c":"#c2410c", "#94a3b8":"#64748b"
+  "#60a5fa":"#1d4ed8", "#818cf8":"#4338ca", "#a78bfa":"#6d28d9",
+  "#c084fc":"#7e22ce", "#f472b6":"#be185d", "#fbbf24":"#b45309",
+  "#facc15":"#a16207", "#fb923c":"#c2410c", "#94a3b8":"#475569"
 };
-const ink = c => INK[String(c).toLowerCase()] || c;
+const INK_DARK = {
+  "#22d3ee":"#38bdf8", "#2dd4bf":"#2dd4bf", "#34d399":"#34d399",
+  "#60a5fa":"#60a5fa", "#818cf8":"#818cf8", "#a78bfa":"#a78bfa",
+  "#c084fc":"#c084fc", "#f472b6":"#f472b6", "#fbbf24":"#fbbf24",
+  "#facc15":"#facc15", "#fb923c":"#fb923c", "#94a3b8":"#94a3b8"
+};
+const isDark = () => document.documentElement.getAttribute("data-theme") === "dark";
+const ink = c => {
+  const key = String(c).toLowerCase();
+  return (isDark() ? INK_DARK[key] : INK_LIGHT[key]) || c;
+};
 
 const domainMap = new Map(ATLAS.domains.map(d => [d.id, d]));
 const subMap = new Map();
@@ -76,43 +90,45 @@ function highlight(text, q){
 function covPill(c){ return `<span class="cov-pill" data-cov="${c}"><span class="cdot cov${c}"></span>${COV[c]}</span>`; }
 function covBar(stats){
   const n = stats.topics || 1;
-  return `<div class="covbar"><i style="width:${pct(stats.cov[2],n)}%;background:#10b981"></i><i style="width:${pct(stats.cov[1],n)}%;background:#f59e0b"></i><i style="width:${pct(stats.cov[0],n)}%;background:#cbd5e1"></i></div>`;
+  return `<div class="covbar"><i style="width:${pct(stats.cov[2],n)}%;background:var(--green)"></i><i style="width:${pct(stats.cov[1],n)}%;background:var(--amber)"></i><i style="width:${pct(stats.cov[0],n)}%;background:var(--border-strong)"></i></div>`;
 }
 function covPercent(stats){ return pct(stats.cov[2] + stats.cov[1]*0.5, stats.topics); }
 
-/* ---------------- hero ---------------- */
+/* ---------------- hero telemetry ---------------- */
 const S = ATLAS.meta.stats;
 $("#heroStats").innerHTML = [
   [S.domains, "知识域"], [S.subs, "子领域"], [S.topics, "主题"],
-  [S.series, "站内系列"], [fmt(S.posts), "站内文章"], [S.coveragePct + "%", "加权覆盖度"],
+  [S.series, "站内系列"], [fmt(S.posts), "站内文章"], [S.coveragePct + "%", "加权覆盖"],
 ].map(([n,l], i) => `<div class="stat${i===5?" accent":""}"><b>${n}</b><span>${l}</span></div>`).join("");
-$("#covPct").textContent = `${S.coveragePct}% 加权覆盖 · ${S.cov[2]} / ${S.topics} 主题为站内专题`;
+$("#covPct").textContent = `${S.coveragePct}% · ${S.cov[2]}/${S.topics} 专题`;
 $("#heroCovBar").innerHTML =
-  `<i style="width:${pct(S.cov[2],S.topics)}%;background:#10b981"></i>` +
-  `<i style="width:${pct(S.cov[1],S.topics)}%;background:#f59e0b"></i>` +
-  `<i style="width:${pct(S.cov[0],S.topics)}%;background:#cbd5e1"></i>`;
+  `<i style="width:${pct(S.cov[2],S.topics)}%;background:var(--green)"></i>` +
+  `<i style="width:${pct(S.cov[1],S.topics)}%;background:var(--amber)"></i>` +
+  `<i style="width:${pct(S.cov[0],S.topics)}%;background:var(--border-strong)"></i>`;
 $("#heroCovNote").innerHTML = COV_ORDER.map(c =>
   `<span><span class="cdot cov${c}"></span>${COV[c]} <b>${S.cov[c]}</b></span>`).join("");
 $("#fc2").textContent = S.cov[2]; $("#fc1").textContent = S.cov[1]; $("#fc0").textContent = S.cov[0];
 
-/* ---------------- graph ---------------- */
+/* ---------------- dependency graph ---------------- */
 const POS = {
   model:[50,10], frontier:[84,10],
-  obs:[10,27], dist:[33,27], data:[67,27], gov:[90,27],
-  compress:[16,45], serve:[50,45], cluster:[84,45],
-  comp:[33,63], eco:[67,63],
-  hw:[50,81],
+  obs:[12,28], dist:[34,28], data:[66,28], gov:[88,28],
+  compress:[18,46], serve:[50,46], cluster:[82,46],
+  comp:[34,64], eco:[66,64],
+  hw:[50,82],
 };
 
 const graphEl = $("#graph");
 const svg = $("#edges");
+const statusEl = $("#graphStatus");
 const nodeEls = new Map();
 const edgeEls = [];
 const labelEls = [];
+const NS = "http://www.w3.org/2000/svg";
 
-ATLAS.domains.forEach((d,i) => {
+ATLAS.domains.forEach(d => {
   const p = POS[d.id];
-  if (!p) { console.warn("no position", d.id); return; }
+  if (!p) return;
   const el = document.createElement("div");
   el.className = "gnode";
   el.style.setProperty("--c", d.color);
@@ -128,7 +144,7 @@ ATLAS.domains.forEach((d,i) => {
     <div class="gnode-top"><span class="gicon">${d.icon}</span><span class="gname">${esc(d.name)}</span></div>
     <div class="gtag">${esc(d.tagline)}</div>
     <div class="gmeta"><span><i>${d.stats.subs}</i> 子域</span><span><i>${d.stats.topics}</i> 主题</span><span><i>${d.stats.posts}</i> 篇</span></div>
-    <div class="gbar" title="站内覆盖 ${cp}%"><span style="width:${pct(d.stats.cov[2],d.stats.topics)}%;background:#10b981"></span><span style="width:${pct(d.stats.cov[1],d.stats.topics)}%;background:#f59e0b"></span><span style="width:${pct(d.stats.cov[0],d.stats.topics)}%;background:#cbd5e1"></span></div>`;
+    <div class="gbar" title="站内覆盖 ${cp}%"><span style="width:${pct(d.stats.cov[2],d.stats.topics)}%;background:var(--green)"></span><span style="width:${pct(d.stats.cov[1],d.stats.topics)}%;background:var(--amber)"></span><span style="width:${pct(d.stats.cov[0],d.stats.topics)}%;background:var(--border-strong)"></span></div>`;
   graphEl.appendChild(el);
   nodeEls.set(d.id, el);
   el.addEventListener("mouseenter", () => { if (!state.selected) focusGraph(d.id); });
@@ -139,29 +155,53 @@ ATLAS.domains.forEach((d,i) => {
   el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); } });
 });
 
-// edges
-function curve(a,b){
-  const [x1,y1] = a, [x2,y2] = b;
-  const dx = x2-x1, dy = y2-y1;
+/* 计算卡片矩形边框交点，确保箭头精准停在节点外缘（无变形、不穿底） */
+function clipToRect(cx, cy, hw, hh, tx, ty, pad) {
+  const dx = tx - cx, dy = ty - cy;
+  if (dx === 0 && dy === 0) return [cx, cy];
+  const rx = hw + pad, ry = hh + pad;
+  const sx = dx !== 0 ? rx / Math.abs(dx) : Infinity;
+  const sy = dy !== 0 ? ry / Math.abs(dy) : Infinity;
+  const t = Math.min(sx, sy);
+  return [cx + dx * t, cy + dy * t];
+}
+
+function buildEdgeGeometry(e, W, H) {
+  const fromEl = nodeEls.get(e.from);
+  const toEl = nodeEls.get(e.to);
+  const p1 = POS[e.from], p2 = POS[e.to];
+  const x1c = (p1[0] / 100) * W, y1c = (p1[1] / 100) * H;
+  const x2c = (p2[0] / 100) * W, y2c = (p2[1] / 100) * H;
+  const hw1 = (fromEl ? fromEl.offsetWidth : 192) / 2;
+  const hh1 = (fromEl ? fromEl.offsetHeight : 96) / 2;
+  const hw2 = (toEl ? toEl.offsetWidth : 192) / 2;
+  const hh2 = (toEl ? toEl.offsetHeight : 96) / 2;
+
+  const [sx, sy] = clipToRect(x1c, y1c, hw1, hh1, x2c, y2c, 3);
+  const [ex, ey] = clipToRect(x2c, y2c, hw2, hh2, x1c, y1c, 7);
+
+  const dx = ex - sx, dy = ey - sy;
   let c1, c2;
   if (Math.abs(dy) >= Math.abs(dx)) {
-    c1 = [x1, y1 + dy*0.42]; c2 = [x2, y2 - dy*0.42];
+    c1 = [sx, sy + dy * 0.45];
+    c2 = [ex, ey - dy * 0.45];
   } else {
-    c1 = [x1 + dx*0.42, y1]; c2 = [x2 - dx*0.42, y2];
+    c1 = [sx + dx * 0.45, sy];
+    c2 = [ex - dx * 0.45, ey];
   }
-  return {d:`M ${x1} ${y1} C ${c1[0]} ${c1[1]}, ${c2[0]} ${c2[1]}, ${x2} ${y2}`,
-          mid:[(x1 + 3*c1[0] + 3*c2[0] + x2)/8, (y1 + 3*c1[1] + 3*c2[1] + y2)/8]};
+  const midX = (sx + 3 * c1[0] + 3 * c2[0] + ex) / 8;
+  const midY = (sy + 3 * c1[1] + 3 * c2[1] + ey) / 8;
+  return {
+    d: `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${c1[0].toFixed(1)} ${c1[1].toFixed(1)}, ${c2[0].toFixed(1)} ${c2[1].toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`,
+    midX, midY
+  };
 }
-const NS = "http://www.w3.org/2000/svg";
+
 ATLAS.edges.forEach(e => {
   const from = domainMap.get(e.from), to = domainMap.get(e.to);
-  const g = curve(POS[e.from], POS[e.to]);
   const path = document.createElementNS(NS, "path");
-  path.setAttribute("d", g.d);
-  path.setAttribute("class", "edge");
-  path.setAttribute("stroke", ink(from.color));
-  path.setAttribute("marker-end", "url(#arrow)");
-  if (e.dashed) path.setAttribute("stroke-dasharray", "4 5");
+  path.setAttribute("class", "edge" + (e.dashed ? " is-dashed" : ""));
+  path.setAttribute("marker-end", e.dashed ? "url(#arrow-dash)" : "url(#arrow-base)");
   path.dataset.from = e.from;
   path.dataset.to = e.to;
   const title = document.createElementNS(NS, "title");
@@ -170,54 +210,105 @@ ATLAS.edges.forEach(e => {
   svg.appendChild(path);
 
   const hit = document.createElementNS(NS, "path");
-  hit.setAttribute("d", g.d);
   hit.setAttribute("class", "edge-hit");
   svg.appendChild(hit);
 
   const lab = document.createElement("div");
   lab.className = "elabel";
   lab.textContent = e.label;
-  lab.style.left = g.mid[0] + "%";
-  lab.style.top = g.mid[1] + "%";
   lab.dataset.from = e.from;
   lab.dataset.to = e.to;
   graphEl.appendChild(lab);
 
-  const rec = { ...e, path, lab, fromName:from.name, toName:to.name };
+  const rec = { ...e, path, hit, lab, fromName:from.name, toName:to.name };
   edgeEls.push(rec);
   labelEls.push(lab);
 
-  const on = () => {
+  hit.addEventListener("mouseenter", () => {
     lab.classList.add("on");
     path.classList.add("hovered");
-  };
-  const off = () => {
+    if (statusEl) statusEl.innerHTML = `<b>${esc(from.name)}</b> → <b>${esc(to.name)}</b> · ${esc(e.label)}`;
+  });
+  hit.addEventListener("mouseleave", () => {
     lab.classList.remove("on");
     path.classList.remove("hovered");
     if (state.selected) focusGraph(state.selected);
-  };
-  hit.addEventListener("mouseenter", on);
-  hit.addEventListener("mouseleave", off);
+    else if (statusEl) statusEl.textContent = "悬停任意节点追踪依赖链";
+  });
 });
+
+function layoutEdges() {
+  const W = graphEl.clientWidth || 1060;
+  const H = graphEl.clientHeight || 760;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  edgeEls.forEach(rec => {
+    const g = buildEdgeGeometry(rec, W, H);
+    rec.path.setAttribute("d", g.d);
+    rec.hit.setAttribute("d", g.d);
+    rec.lab.style.left = g.midX.toFixed(1) + "px";
+    rec.lab.style.top = g.midY.toFixed(1) + "px";
+  });
+}
 
 function focusGraph(id){
   graphEl.classList.add("focusing");
-  const near = new Set([id]);
+  const upSet = new Set(), downSet = new Set();
   edgeEls.forEach(e => {
-    const on = e.from === id || e.to === id;
-    e.path.classList.toggle("on", on);
-    if (on) { near.add(e.from); near.add(e.to); }
+    const isUp = e.to === id;
+    const isDown = e.from === id;
+    e.path.classList.remove("on-up", "on-down", "on-dash");
+    if (isUp || isDown) {
+      if (e.dashed) {
+        e.path.classList.add("on-dash");
+        e.path.setAttribute("marker-end", "url(#arrow-dash)");
+      } else if (isUp) {
+        e.path.classList.add("on-up");
+        e.path.setAttribute("marker-end", "url(#arrow-up)");
+      } else {
+        e.path.classList.add("on-down");
+        e.path.setAttribute("marker-end", "url(#arrow-down)");
+      }
+      if (isUp) upSet.add(e.from);
+      if (isDown) downSet.add(e.to);
+    } else {
+      e.path.setAttribute("marker-end", e.dashed ? "url(#arrow-dash)" : "url(#arrow-base)");
+    }
   });
   nodeEls.forEach((el, nid) => {
-    el.classList.toggle("near", near.has(nid));
+    const isNear = nid === id || upSet.has(nid) || downSet.has(nid);
+    el.classList.toggle("near", isNear);
+    el.classList.toggle("near-up", upSet.has(nid));
+    el.classList.toggle("near-down", downSet.has(nid));
     el.classList.toggle("active", nid === id);
   });
+  const d = domainMap.get(id);
+  if (statusEl && d) {
+    statusEl.innerHTML = `<b>${esc(d.name)}</b> · <span class="st-up">↑ ${upSet.size} 上游支撑</span> · <span class="st-down">↓ ${downSet.size} 下游消费</span>`;
+  }
 }
+
 function clearGraphFocus(){
   graphEl.classList.remove("focusing");
-  nodeEls.forEach(el => el.classList.remove("near","active"));
-  edgeEls.forEach(e => e.path.classList.remove("on"));
+  nodeEls.forEach(el => el.classList.remove("near", "near-up", "near-down", "active"));
+  edgeEls.forEach(e => {
+    e.path.classList.remove("on-up", "on-down", "on-dash");
+    e.path.setAttribute("marker-end", e.dashed ? "url(#arrow-dash)" : "url(#arrow-base)");
+  });
   labelEls.forEach(l => l.classList.remove("on"));
+  if (statusEl) statusEl.textContent = "悬停任意节点追踪依赖链";
+}
+
+function syncThemeInks() {
+  ATLAS.domains.forEach(d => {
+    const cInk = ink(d.color);
+    const gn = nodeEls.get(d.id);
+    if (gn) gn.style.setProperty("--c-ink", cInk);
+    const panel = ROOT.querySelector(`.domain-panel[data-domain="${d.id}"]`);
+    if (panel) panel.style.setProperty("--c-ink", cInk);
+    const idxBtn = ROOT.querySelector(`.idx[data-jump="${d.id}"]`);
+    if (idxBtn) idxBtn.style.setProperty("--c-ink", cInk);
+    $$(`[data-open-path="${d.id}"]`).forEach(b => b.style.setProperty("--c-ink", cInk));
+  });
 }
 
 /* ---------------- atlas index + panels ---------------- */
@@ -235,7 +326,7 @@ function scrollUnderSticky(el){
   window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - stickyStackHeight(), behavior: "smooth" });
 }
 $("#atlasIndex").innerHTML = ATLAS.domains.map(d =>
-  `<button class="idx" data-jump="${d.id}" style="--c:${d.color}"><i></i>${esc(d.name)}</button>`).join("");
+  `<button type="button" class="idx" data-jump="${d.id}" style="--c:${d.color};--c-ink:${ink(d.color)}"><i></i>${esc(d.name)}</button>`).join("");
 $("#atlasIndex").addEventListener("click", e => {
   const b = e.target.closest("[data-jump]");
   if (!b) return;
@@ -247,21 +338,21 @@ $("#atlasIndex").addEventListener("click", e => {
   }
 });
 
-function topicChip(t, q){
-  return `<button class="topic" data-topic="${t.id}" data-cov="${t.coverage}" data-name="${esc(t.name)}" title="${esc(t.name)} · ${COV[t.coverage]}">${esc(t.name)}</button>`;
+function topicChip(t){
+  return `<button type="button" class="topic" data-topic="${t.id}" data-cov="${t.coverage}" data-name="${esc(t.name)}" title="${esc(t.name)} · ${COV[t.coverage]}">${esc(t.name)}</button>`;
 }
 
 $("#atlasGrid").innerHTML = ATLAS.domains.map(d => {
   const cp = covPercent(d.stats);
   const subs = d.subs.map(s => {
     const series = s.series.map(x =>
-      `<button class="spill" data-series="${x.id}" title="${esc(x.name)}，站内 ${x.count} 篇">${esc(x.short)}<b>${x.count}</b></button>`).join("");
+      `<button type="button" class="spill" data-series="${x.id}" title="${esc(x.name)}，站内 ${x.count} 篇">${esc(x.short)}<b>${x.count}</b></button>`).join("");
     return `<div class="sub-card cov${s.coverage}" data-sub="${s.id}" id="sub-${s.id}">
       <div class="sub-head">
         <span class="cdot cov${s.coverage}"></span>
         <h4 class="sub-name" data-open-sub="${s.id}">${esc(s.name)}</h4>
         ${covPill(s.coverage)}
-        <button class="sub-toggle" data-sub-toggle="${s.id}" aria-expanded="false"><span class="sub-tlabel">展开 ${s.topics.length} 主题</span><i class="chev">▾</i></button>
+        <button type="button" class="sub-toggle" data-sub-toggle="${s.id}" aria-expanded="false"><span class="sub-tlabel">展开 ${s.topics.length} 主题</span><i class="chev">▾</i></button>
       </div>
       <p class="sub-desc">${esc(s.desc)}</p>
       ${series ? `<div class="series-row">${series}</div>` : ""}
@@ -282,14 +373,13 @@ $("#atlasGrid").innerHTML = ATLAS.domains.map(d => {
         <p class="ddesc">${esc(d.desc)}</p>
       </div>
       <div class="dside">
-        <div class="ring" style="--p:${cp}" title="加权覆盖 ${cp}%"><span>${cp}%</span></div>
         <div class="dstats">
+          <span><b>${cp}%</b> 覆盖</span>
           <span><b>${d.stats.subs}</b> 子域</span>
           <span><b>${d.stats.topics}</b> 主题</span>
-          <span><b>${d.stats.series}</b> 系列</span>
           <span><b>${d.stats.posts}</b> 篇</span>
         </div>
-        <button class="panel-toggle" data-domain-toggle="${d.id}" aria-expanded="false">展开 ${d.subs.length} 子域 <i class="chev">▾</i></button>
+        <button type="button" class="panel-toggle" data-domain-toggle="${d.id}" aria-expanded="false">展开 ${d.subs.length} 子域 <i class="chev">▾</i></button>
       </div>
     </div>
     <div class="dbar-row">
@@ -304,7 +394,6 @@ $("#atlasGrid").innerHTML = ATLAS.domains.map(d => {
   </article>`;
 }).join("");
 
-/* ---------------- atlas interactions ---------------- */
 /* ---------------- progressive disclosure ---------------- */
 function setDomainOpen(panel, on){
   if (!panel) return;
@@ -323,7 +412,6 @@ function setTopicsOpen(card, on){
   const n = $$(".topic", card).length;
   btn.setAttribute("aria-expanded", on ? "true" : "false");
   btn.innerHTML = `<span class="sub-tlabel">${on ? "收起主题" : `展开 ${n} 主题`}</span><i class="chev">▾</i>`;
-  btn.setAttribute("aria-label", `${on ? "收起" : "展开"} ${n} 个主题`);
 }
 function allTopicsOpen(){
   const panels = $$(".domain-panel");
@@ -340,16 +428,12 @@ function syncDisclosure(){
 $("#atlasGrid").addEventListener("click", e => {
   const chip = e.target.closest(".topic");
   if (chip) { openFresh({type:"topic", id:chip.dataset.topic}); return; }
-
   const spill = e.target.closest(".spill");
   if (spill) { openFresh({type:"series", id:spill.dataset.series}); return; }
-
   const subOpen = e.target.closest("[data-open-sub]");
   if (subOpen) { openFresh({type:"sub", id:subOpen.dataset.openSub}); return; }
-
   const domOpen = e.target.closest("[data-open-domain]");
   if (domOpen) { openFresh({type:"domain", id:domOpen.dataset.openDomain}); return; }
-
   const domToggle = e.target.closest("[data-domain-toggle]");
   if (domToggle) {
     const panel = domToggle.closest(".domain-panel");
@@ -357,13 +441,11 @@ $("#atlasGrid").addEventListener("click", e => {
     syncDisclosure();
     return;
   }
-
   const subToggle = e.target.closest("[data-sub-toggle]");
   if (subToggle) {
     const card = subToggle.closest(".sub-card");
     setTopicsOpen(card, !card.classList.contains("topics-open"));
     syncDisclosure();
-    return;
   }
 });
 
@@ -467,7 +549,7 @@ $("#paths").innerHTML = ATLAS.paths.map(p => {
   const steps = p.steps.map((step,i) => {
     const s = typeof step === "string" ? domainById.get(step) : step;
     if (!s) return "";
-    return `<button class="step" data-open-path="${s.id}" style="--c:${s.color};--c-ink:${ink(s.color)}"><em>${String(i+1).padStart(2,"0")}</em><i>${s.icon}</i>${esc(s.name)}</button>`;
+    return `<button type="button" class="step" data-open-path="${s.id}" style="--c:${s.color};--c-ink:${ink(s.color)}"><em>${String(i+1).padStart(2,"0")}</em><i>${s.icon}</i>${esc(s.name)}</button>`;
   }).join("");
   return `<div class="path-card"><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p><div class="steps">${steps}</div><div class="path-meta">${p.steps.length} 个领域 · 按顺序或按需跳读</div></div>`;
 }).join("");
@@ -476,24 +558,25 @@ $("#paths").addEventListener("click", e => {
   if (b) openFresh({type:"domain", id:b.dataset.openPath});
 });
 
-/* ---------------- drawer ---------------- */
+/* ---------------- inspector drawer ---------------- */
 const drawer = $("#drawer"), backdrop = $("#drawerBackdrop"), drawerBody = $("#drawerBody"), backBtn = $("#drawerBack");
 let stack = [];
 
+/* 统一使用站内相对路径，本地预览与线上部署无缝一致 */
 function postList(posts, limit){
   if (!posts.length) return `<div class="empty">该系列当前没有匹配文章。</div>`;
   const shown = limit ? posts.slice(0, limit) : posts;
   return `<ul class="article-list">${shown.map(p =>
-    `<li><a href="${SITE}${esc(p.url)}" target="_blank" rel="noopener"><span>${esc(p.title)}</span><time>${esc(p.date)}</time></a></li>`).join("")}</ul>`;
+    `<li><a href="${esc(p.url)}"><span>${esc(p.title)}</span><time>${esc(p.date)}</time></a></li>`).join("")}</ul>`;
 }
 
 function seriesBlock(id, limit){
   const s = seriesMap.get(id);
   if (!s) return "";
   return `<div class="series-block">
-    <button class="series-item" data-open="series|${s.id}"><b>${esc(s.name)}</b><span>${s.count} 篇</span></button>
+    <button type="button" class="series-item" data-open="series|${s.id}"><b>${esc(s.name)}</b><span>${s.count} 篇</span></button>
     ${postList(s.posts, limit || 4)}
-    ${s.count > (limit || 4) ? `<button class="more-link" data-open="series|${s.id}">查看全部 ${s.count} 篇 →</button>` : ""}
+    ${s.count > (limit || 4) ? `<button type="button" class="more-link" data-open="series|${s.id}">查看全部 ${s.count} 篇 →</button>` : ""}
   </div>`;
 }
 
@@ -503,28 +586,28 @@ function renderDomain(id){
   const edges = ATLAS.edges.filter(e => e.from === id || e.to === id).map(e => {
     const currentIsFrom = e.from === id;
     const other = domainMap.get(currentIsFrom ? e.to : e.from);
-    return `<button class="edge-item" data-open="domain|${other.id}">
-      <span class="cdot" style="background:${other.color}"></span>
+    return `<button type="button" class="edge-item" data-open="domain|${other.id}">
+      <span class="cdot" style="background:${ink(other.color)}"></span>
       <b>${esc(other.name)}</b>
       <span class="edge-dir">${currentIsFrom ? "支撑下游" : "受上游支撑"}</span>
       <span class="edge-label">${esc(e.label)}</span>
     </button>`;
   }).join("");
 
-  const subs = d.subs.map(s => `<button class="sub-row" data-open="sub|${s.id}">
+  const subs = d.subs.map(s => `<button type="button" class="sub-row" data-open="sub|${s.id}">
     <span class="cdot cov${s.coverage}"></span><b>${esc(s.name)}</b>
     <span>${s.topics.length} 主题 · ${s.series.length} 系列</span>
   </button>`).join("");
 
   const series = d.seriesIds.map(sid => seriesMap.get(sid)).filter(Boolean)
-    .map(s => `<button class="series-item" data-open="series|${s.id}"><b>${esc(s.name)}</b><span>${s.count} 篇</span></button>`).join("");
+    .map(s => `<button type="button" class="series-item" data-open="series|${s.id}"><b>${esc(s.name)}</b><span>${s.count} 篇</span></button>`).join("");
 
   return `<div style="--c:${d.color};--c-ink:${ink(d.color)}">
     <div class="d-kicker">${d.icon} 知识域</div>
     <h2 class="d-title">${esc(d.name)}</h2>
     <p class="d-sub">${esc(d.tagline)}</p>
     <div class="d-badges"><span class="mini">覆盖 ${cp}%</span><span class="mini">站内专题 ${d.stats.cov[2]} / ${d.stats.topics}</span><span class="mini">${d.stats.series} 个站内系列</span></div>
-    <button class="locate-btn" data-locate="domain|${d.id}">在版图中定位 →</button>
+    <button type="button" class="locate-btn" data-locate="domain|${d.id}">在版图中定位 →</button>
     <p class="d-desc">${esc(d.desc)}</p>
     <div class="meta-grid">
       <div class="meta"><b>${d.stats.subs}</b><span>子领域</span></div>
@@ -550,17 +633,17 @@ function renderSub(id){
   s.topics.forEach(t => covCount[t.coverage]++);
   const series = s.series.map(x => seriesBlock(x.id, 5)).join("");
   const topics = s.topics.map(t =>
-    `<button class="topic" data-open="topic|${t.id}" data-cov="${t.coverage}" style="position:static">${esc(t.name)}</button>`).join("");
+    `<button type="button" class="topic" data-open="topic|${t.id}" data-cov="${t.coverage}">${esc(t.name)}</button>`).join("");
   return `<div style="--c:${d.color};--c-ink:${ink(d.color)}">
     <div class="d-kicker">${d.icon} ${esc(d.name)} / 子领域</div>
     <h2 class="d-title">${esc(s.name)}</h2>
     <p class="d-sub">${s.topics.length} 个主题 · ${s.series.length} 个站内系列</p>
     <div class="d-badges">${covPill(s.coverage)}<span class="mini" style="display:inline-flex;align-items:center;gap:5px"><span class="cdot cov2"></span>${covCount[2]}<span class="cdot cov1"></span>${covCount[1]}<span class="cdot cov0"></span>${covCount[0]}</span></div>
-    <button class="locate-btn" data-locate="sub|${s.id}">在版图中展开 →</button>
+    <button type="button" class="locate-btn" data-locate="sub|${s.id}">在版图中展开 →</button>
     <p class="d-desc">${esc(s.desc)}</p>
     <div class="d-section"><h5>主题清单 <b>${s.topics.length}</b></h5><div class="topic-list">${topics}</div></div>
     <div class="d-section"><h5>站内对应系列</h5>${series || '<div class="empty">该子领域暂无站内系列，主题以站外补齐为主。</div>'}</div>
-    <div class="d-section"><h5>所属领域</h5><button class="sub-row" data-open="domain|${d.id}"><span class="cdot" style="background:${d.color}"></span><b>${esc(d.name)}</b><span>${esc(d.tagline)}</span></button></div>
+    <div class="d-section"><h5>所属领域</h5><button type="button" class="sub-row" data-open="domain|${d.id}"><span class="cdot" style="background:${ink(d.color)}"></span><b>${esc(d.name)}</b><span>${esc(d.tagline)}</span></button></div>
   </div>`;
 }
 
@@ -571,21 +654,21 @@ function renderTopic(id){
     ? "该主题在站内有系统专题覆盖，可直接按对应系列顺序阅读。"
     : t.coverage === 1
       ? "该主题在站内有文章触及，但尚未形成完整专题；适合作为延伸阅读，而不是系统学习入口。"
-      : "站外补齐：当前博客尚未覆盖该主题。它被保留在版图中，是为了标出知识缺口，而不是假装已经写过。建议按论文、官方文档、开源实现三条线补。";
-  const rel = s.series.map(x => `<button class="series-item" data-open="series|${x.id}"><b>${esc(x.name)}</b><span>${x.count} 篇</span></button>`).join("");
+      : "站外补齐：当前博客尚未覆盖该主题。它被保留在版图中以标出知识缺口，建议按论文、官方文档、开源实现三条线补齐。";
+  const rel = s.series.map(x => `<button type="button" class="series-item" data-open="series|${x.id}"><b>${esc(x.name)}</b><span>${x.count} 篇</span></button>`).join("");
   const others = covered.length
-    ? `<div class="topic-list">${covered.map(x => `<button class="topic" data-open="topic|${x.id}" data-cov="${x.coverage}" style="position:static">${esc(x.name)}</button>`).join("")}</div>`
+    ? `<div class="topic-list">${covered.map(x => `<button type="button" class="topic" data-open="topic|${x.id}" data-cov="${x.coverage}">${esc(x.name)}</button>`).join("")}</div>`
     : '<div class="empty">同子域暂无已覆盖主题。</div>';
   return `<div style="--c:${d.color};--c-ink:${ink(d.color)}">
     <div class="d-kicker">${d.icon} ${esc(d.name)} / ${esc(s.name)}</div>
     <h2 class="d-title">${esc(t.name)}</h2>
     <p class="d-sub">主题 · ${esc(s.name)}</p>
     <div class="d-badges">${covPill(t.coverage)}</div>
-    <button class="locate-btn" data-locate="topic|${t.id}">在版图中定位 →</button>
+    <button type="button" class="locate-btn" data-locate="topic|${t.id}">在版图中定位 →</button>
     <div class="explain">${esc(note)}</div>
     <div class="d-section"><h5>所属子领域</h5>
       <p class="d-desc" style="margin:0 0 10px">${esc(s.desc)}</p>
-      <button class="sub-row" data-open="sub|${s.id}"><span class="cdot cov${s.coverage}"></span><b>${esc(s.name)}</b><span>${s.topics.length} 主题</span></button>
+      <button type="button" class="sub-row" data-open="sub|${s.id}"><span class="cdot cov${s.coverage}"></span><b>${esc(s.name)}</b><span>${s.topics.length} 主题</span></button>
     </div>
     <div class="d-section"><h5>同子域站内系列</h5><div class="series-list">${rel || '<div class="empty">暂无对应系列。</div>'}</div></div>
     <div class="d-section"><h5>同子域已覆盖主题</h5>${others}</div>
@@ -595,8 +678,8 @@ function renderTopic(id){
 function renderSeries(id){
   const s = seriesMap.get(id);
   const linked = ATLAS.domains.filter(d => d.subs.some(x => x.series.some(y => y.id === id)));
-  const links = linked.map(d => `<button class="sub-row" data-open="domain|${d.id}"><span class="cdot" style="background:${d.color}"></span><b>${esc(d.name)}</b><span>${esc(d.tagline)}</span></button>`).join("");
-  return `<div style="--c:#67e8f9;--c-ink:#0e7490">
+  const links = linked.map(d => `<button type="button" class="sub-row" data-open="domain|${d.id}"><span class="cdot" style="background:${ink(d.color)}"></span><b>${esc(d.name)}</b><span>${esc(d.tagline)}</span></button>`).join("");
+  return `<div style="--c:#38bdf8;--c-ink:var(--primary)">
     <div class="d-kicker">◫ 站内系列</div>
     <h2 class="d-title">${esc(s.name)}</h2>
     <p class="d-sub">${esc(s.category || "")} · ${s.count} 篇文章</p>
@@ -650,13 +733,14 @@ function closeDrawer(){
 $("#drawerClose").addEventListener("click", closeDrawer);
 backdrop.addEventListener("click", closeDrawer);
 backBtn.addEventListener("click", () => { if (stack.length > 1) { stack.pop(); paintDrawer(); } });
+
 function scrollToTarget(el){
   if (!el) return;
   el.scrollIntoView({behavior:"smooth", block:"center"});
   el.classList.remove("flash");
   void el.offsetWidth;
   el.classList.add("flash");
-  setTimeout(() => el.classList.remove("flash"), 1600);
+  setTimeout(() => el.classList.remove("flash"), 1500);
 }
 function clearFilters(){
   state.q = ""; state.cov = "all"; state.selected = null;
@@ -697,6 +781,7 @@ drawerBody.addEventListener("click", e => {
   const [type, id] = el.dataset.open.split("|");
   navigate({type, id});
 });
+
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") {
     if (drawer.classList.contains("open")) closeDrawer();
@@ -704,7 +789,9 @@ document.addEventListener("keydown", e => {
       searchEl.value = ""; state.q = ""; applyFilter();
     }
   }
-  if (e.key === "/" && !drawer.classList.contains("open") && document.activeElement !== searchEl && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) {
+  if (e.key === "/" && !drawer.classList.contains("open") && document.activeElement !== searchEl && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
+    var searchOverlay = document.getElementById("searchOverlay");
+    if (searchOverlay && searchOverlay.classList.contains("is-open")) return;
     e.preventDefault();
     searchEl.focus();
   }
@@ -712,18 +799,48 @@ document.addEventListener("keydown", e => {
 
 const topbarEl = ROOT.querySelector('.topbar');
 function syncTopbar(){ document.documentElement.style.setProperty('--topbar-h', topbarEl.offsetHeight + 'px'); }
-// 小屏下把可横向滚动的依赖图初始定位到主栈居中
 if (window.matchMedia('(max-width:1000px)').matches) {
   const gw = ROOT.querySelector('.graph-wrap');
   requestAnimationFrame(() => { gw.scrollLeft = (gw.scrollWidth - gw.clientWidth) / 2; });
 }
-if (window.ResizeObserver) new ResizeObserver(syncTopbar).observe(topbarEl);
-syncTopbar();
+if (window.ResizeObserver) {
+  new ResizeObserver(syncTopbar).observe(topbarEl);
+  new ResizeObserver(layoutEdges).observe(graphEl);
+}
+window.addEventListener("pcy:theme-change", () => {
+  syncThemeInks();
+  if (stack.length) paintDrawer();
+});
 
+syncTopbar();
+layoutEdges();
 applyFilter();
 syncDisclosure();
 
-// anchors are resolved after the panels are rendered
+/* 清理最新文章卡片摘要中未渲染的 LaTeX 定界符与命令 */
+$$(".lp-card p").forEach(el => {
+  const txt = el.textContent || "";
+  if (!/(\\\(|\\\[|\$\$|\\[a-zA-Z]+|\^\{|_\{)/.test(txt)) return;
+  el.textContent = txt
+    .replace(/\\\[|\\\]|\\\(|\\\)|\$\$/g, "")
+    .replace(/\\(?:mathrm|mathbf|mathit|mathbb|mathcal|text|operatorname)\{([^}]*)\}/g, "$1")
+    .replace(/\\(?:mathrm|mathbf|mathit|mathbb|mathcal|text|operatorname)\s+([A-Za-z0-9])/g, "$1")
+    .replace(/\\(?:left|right|big|Big|bigg|Bigg)(?![a-zA-Z])/g, "")
+    .replace(/\\pi(?![a-zA-Z])/g, "π")
+    .replace(/\\alpha(?![a-zA-Z])/g, "α")
+    .replace(/\\beta(?![a-zA-Z])/g, "β")
+    .replace(/\\gamma(?![a-zA-Z])/g, "γ")
+    .replace(/\\lambda(?![a-zA-Z])/g, "λ")
+    .replace(/\\theta(?![a-zA-Z])/g, "θ")
+    .replace(/\\sigma(?![a-zA-Z])/g, "σ")
+    .replace(/\\times(?![a-zA-Z])/g, "×")
+    .replace(/\\cdot(?![a-zA-Z])/g, "·")
+    .replace(/\\(?:to|rightarrow)(?![a-zA-Z])/g, "→")
+    .replace(/\^\{([^}]*)\}/g, "^$1")
+    .replace(/_\{([^}]*)\}/g, "_$1")
+    .replace(/\s+/g, " ");
+});
+
 function applyHash(){
   if (!location.hash) return;
   const el = ROOT.querySelector(location.hash);

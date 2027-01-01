@@ -1,16 +1,22 @@
 {%- comment -%}
   左侧目录（全站目录）：按 _data/catalog.yml 的 AI-Infra 分层列出全部分类，
-  每个分类展开后是按系列归拢的文章列表。
-  文章页额外在最上方插入「本文目录」（由 assets/js/post 的 buildToc 填充）。
+  每个分类展开后是按系列归拢的文章列表，支持实时关键词过滤。
 {%- endcomment -%}
 
 {% capture known %}{% for sec in site.data.catalog.sections %}{% for c in sec.categories %};{{ c }};{% endfor %}{% endfor %}{% endcapture %}
 <aside class="rail" id="rail" aria-label="全站目录">
   <div class="rail-head">
-    <span class="rail-head-title">目录</span>
+    <span class="rail-head-title">全站目录</span>
     <button class="rail-toggle" id="railCollapse" type="button" aria-expanded="true" aria-controls="railScroll" title="收起目录">
       <span class="rail-toggle-icon" aria-hidden="true">«</span><span class="rail-toggle-text">收起</span>
     </button>
+  </div>
+
+  <div class="rail-filter-wrap">
+    <svg class="rail-filter-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7.5"/><line x1="20.5" y1="20.5" x2="16.4" y2="16.4"/>
+    </svg>
+    <input class="rail-filter-input" id="railFilter" type="search" placeholder="筛选目录文章…" autocomplete="off" aria-label="筛选全站目录">
   </div>
 
   <div class="rail-scroll" id="railScroll">
@@ -23,7 +29,6 @@
     </section>
     {%- endfor -%}
 
-    {%- comment -%} 兜底：站点里有、但没写进 catalog.yml 的分类 {%- endcomment -%}
     {%- assign extra = 0 -%}
     {%- for cat in site.categories -%}{%- assign k = cat[0] | prepend: ';' | append: ';' -%}{%- unless known contains k -%}{%- assign extra = extra | plus: 1 -%}{%- endunless -%}{%- endfor -%}
     {%- if extra > 0 -%}
@@ -36,5 +41,5 @@
     {%- endif -%}
   </div>
 
-  <a class="rail-foot" href="/posts/?tab=cats">全部分类与系列 →</a>
+  <a class="rail-foot" href="/posts/?tab=cats">浏览全部分类与系列 →</a>
 </aside>

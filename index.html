@@ -45,106 +45,132 @@ home_atlas: true
 
   <header class="hero">
     <div class="hero-inner">
-      <div class="eyebrow"><span class="pulse"></span> Knowledge Atlas · AI Infra</div>
-      <h1 class="hero-title"><span class="hero-brand">{{ site.title }}</span><span class="hero-headline">AI Infra<br><span class="grad">知识全景</span></span></h1>
-      <p class="lede">{{ site.about }} 这张图谱按 <b>{{ atlas_domains | size }} 个知识域、{{ atlas_subs }} 个子领域、{{ atlas_topics }} 个主题</b> 组织 AI Infra，站内 {{ site.posts | size }} 篇文章逐项标注覆盖状态，没写过的部分也保留位置与依赖关系。</p>
-      <p class="hero-site">{{ site.categories | size }} 个分类 · {{ site.tags | size }} 个标签 · <a href="#latest-section">跳过图谱，直接看最新文章 ↓</a></p>
+      <div class="hero-copy">
+        <span class="hero-brand">{{ site.title }}</span>
+        <h1 class="hero-title">AI Infra 知识全景</h1>
+        <p class="lede">{{ site.about }} 这张全景图按 <b>{{ atlas_domains | size }} 个知识域、{{ atlas_subs }} 个子领域、{{ atlas_topics }} 个主题</b> 组织 AI 系统技术栈，站内 {{ site.posts | size }} 篇深度文章逐项标明覆盖状态，未写部分亦保留结构位置与上下游依赖。</p>
+        <div class="hero-actions">
+          <a class="hero-btn hero-btn-primary" href="#graph-section">探索依赖图 ↓</a>
+          <a class="hero-btn" href="/posts/">文章目录树</a>
+          <a class="hero-btn hero-btn-ghost" href="#latest-section">最新文章</a>
+        </div>
+      </div>
 
-      <div class="hero-stats" id="heroStats"></div>
-
-      <div class="cov-wrap">
-        <div class="cov-top"><span>站内覆盖构成 · 按主题计</span><b id="covPct">—</b></div>
+      <div class="hero-telemetry" aria-label="知识库覆盖概览">
+        <div class="telemetry-head">
+          <span class="telemetry-title">站内知识覆盖</span>
+          <b class="telemetry-pct" id="covPct">—</b>
+        </div>
         <div class="covbar" id="heroCovBar"></div>
         <div class="cov-note" id="heroCovNote"></div>
+        <div class="telemetry-grid" id="heroStats"></div>
       </div>
     </div>
   </header>
 
-  <nav class="topbar">
+  <nav class="topbar" aria-label="图谱检索与筛选">
     <div class="topbar-inner">
       <div class="search">
-        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4.2-4.2"></path></svg>
-        <input id="search" type="search" autocomplete="off" placeholder="在图谱内搜索领域、子领域、主题或系列…">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4.2-4.2"></path></svg>
+        <input id="search" type="search" autocomplete="off" placeholder="在图谱内筛选领域、子领域、主题或系列…">
         <kbd>/</kbd>
       </div>
-      <div class="seg" id="covFilter">
-        <button data-cov="all" class="on"><span class="sl">全部</span></button>
-        <button data-cov="2"><span class="cdot cov2"></span><span class="sl">站内专题</span> <b id="fc2"></b></button>
-        <button data-cov="1"><span class="cdot cov1"></span><span class="sl">部分涉及</span> <b id="fc1"></b></button>
-        <button data-cov="0"><span class="cdot cov0"></span><span class="sl">站外补齐</span> <b id="fc0"></b></button>
+      <div class="seg" id="covFilter" role="group" aria-label="按站内覆盖状态筛选">
+        <button type="button" data-cov="all" class="on"><span class="sl">全部</span></button>
+        <button type="button" data-cov="2"><span class="cdot cov2"></span><span class="sl">站内专题</span> <b id="fc2"></b></button>
+        <button type="button" data-cov="1"><span class="cdot cov1"></span><span class="sl">部分涉及</span> <b id="fc1"></b></button>
+        <button type="button" data-cov="0"><span class="cdot cov0"></span><span class="sl">站外补齐</span> <b id="fc0"></b></button>
       </div>
-      <button class="btn" id="toggleAll">展开领域</button>
-      <button class="btn" id="reset">重置</button>
-      <span id="resultCount"></span>
+      <button type="button" class="btn" id="toggleAll">展开领域</button>
+      <button type="button" class="btn" id="reset">重置</button>
+      <span id="resultCount" aria-live="polite"></span>
     </div>
   </nav>
 
-  <main>
+  <div class="atlas-content">
     <section class="section" id="graph-section">
       <div class="sec-head">
         <div>
-          <div class="sec-kicker">01 · System View</div>
           <h2>基础设施依赖图</h2>
         </div>
-        <p>{{ atlas_domains | size }} 个领域之间的支撑关系。<b>悬停</b>任意节点追踪上下游，<b>点击</b>进入详情；虚线表示前沿方向对新硬件、新架构与新服务形态的反向塑造。</p>
+        <p>{{ atlas_domains | size }} 个知识域自底向上的支撑关系。<b>悬停</b>节点分色追踪上游支撑与下游消费，<b>点击</b>打开侧栏详情；虚线表示前沿方向对底层架构的反向塑造。</p>
       </div>
-      <div class="mobile-hint">← 可左右滑动查看完整依赖图 →</div>
-      <div class="legend">
-        <span class="lg"><span class="cdot cov2"></span>站内专题</span>
-        <span class="lg"><span class="cdot cov1"></span>部分涉及</span>
-        <span class="lg"><span class="cdot cov0"></span>站外补齐</span>
-        <span class="lg"><span class="dot-line"></span>前沿反哺</span>
+      <div class="mobile-hint">← 左右滑动查看完整依赖图 →</div>
+      <div class="graph-toolbar">
+        <div class="legend">
+          <span class="lg"><span class="cdot cov2"></span>站内专题</span>
+          <span class="lg"><span class="cdot cov1"></span>部分涉及</span>
+          <span class="lg"><span class="cdot cov0"></span>站外补齐</span>
+          <span class="lg"><span class="edge-key up"></span>上游支撑</span>
+          <span class="lg"><span class="edge-key down"></span>下游消费</span>
+          <span class="lg"><span class="dot-line"></span>前沿反哺</span>
+        </div>
+        <div class="graph-status" id="graphStatus" aria-live="polite">悬停任意节点追踪依赖链</div>
       </div>
       <div class="graph-wrap">
         <div class="graph" id="graph">
-          <svg id="edges" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <div class="graph-lanes" aria-hidden="true">
+            <div class="graph-lane" style="top:0.8%"><span>模型与前沿</span></div>
+            <div class="graph-lane" style="top:17.8%"><span>训练 · 数据 · 观测</span></div>
+            <div class="graph-lane" style="top:35.8%"><span>压缩 · 服务 · 集群</span></div>
+            <div class="graph-lane" style="top:54.0%"><span>编译与软件生态</span></div>
+            <div class="graph-lane" style="top:72.0%"><span>算力硬件底座</span></div>
+          </div>
+          <svg id="edges" aria-hidden="true">
             <defs>
-              <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-                <path d="M0,0 L8,4 L0,8 z" fill="#94a3b8" opacity=".8"></path>
+              <marker id="arrow-base" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M1,1.5 L8.5,5 L1,8.5 z" class="arrow-fill-base"></path>
+              </marker>
+              <marker id="arrow-up" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                <path d="M1,1.5 L8.5,5 L1,8.5 z" class="arrow-fill-up"></path>
+              </marker>
+              <marker id="arrow-down" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                <path d="M1,1.5 L8.5,5 L1,8.5 z" class="arrow-fill-down"></path>
+              </marker>
+              <marker id="arrow-dash" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                <path d="M1,1.5 L8.5,5 L1,8.5 z" class="arrow-fill-dash"></path>
               </marker>
             </defs>
           </svg>
         </div>
       </div>
       <div class="graph-foot">
-        <span><b>读图</b> · 自下而上是支撑方向：算力 → 编译 / 集群 / 数据 → 训练 → 模型 → 压缩 / 服务 → 观测与治理。</span>
-        <span><b>节点数字</b> · 子领域数 / 主题数 / 站内文章数</span>
+        <span><b>读图</b> · 自底向上为支撑方向：硬件底座 → 编译与生态 → 压缩 / 服务 / 集群 → 训练 / 数据 / 观测 / 治理 → 模型与前沿。</span>
+        <span><b>节点指标</b> · 子域 / 主题 / 站内文章数</span>
       </div>
     </section>
 
     <section class="section" id="atlas-section">
       <div class="sec-head">
         <div>
-          <div class="sec-kicker">02 · Full Atlas</div>
           <h2>完整知识版图</h2>
         </div>
-        <p>按领域逐层展开到子领域与主题。<b>实线色块</b>为站内专题，<b>虚线</b>为部分涉及或站外补齐；搜索与筛选会自动展开命中项。</p>
+        <p>按领域逐层展开至子领域与具体主题。<b>实线色标</b>代表站内专题，<b>虚线</b>代表部分涉及或站外补齐；搜索与筛选会自动展开命中项。</p>
       </div>
       <div class="atlas-bar">
-        <p class="atlas-hint">默认只展开到领域，点 <b>展开子域</b> 看下一层，再点 <b>展开主题</b> 看全部条目；进入任意领域/子域/主题详情后也可一键定位回版图。</p>
-        <button class="ghost-btn" id="toggleAllTopics">展开全部主题</button>
+        <p class="atlas-hint">默认折叠为领域总览，点击 <b>展开子域</b> 或 <b>展开主题</b> 逐层下钻；侧栏详情支持一键定位回版图。</p>
+        <button type="button" class="ghost-btn" id="toggleAllTopics">展开全部主题</button>
       </div>
-      <div class="atlas-index" id="atlasIndex"></div>
+      <div class="atlas-index" id="atlasIndex" aria-label="知识域快速跳转"></div>
       <div id="atlasGrid"></div>
     </section>
 
     <section class="section" id="paths-section">
       <div class="sec-head">
         <div>
-          <div class="sec-kicker">03 · Learning Paths</div>
-          <h2>按角色补齐</h2>
+          <h2>按角色学习路径</h2>
         </div>
-        <p>{{ site.data.atlas.paths | size }} 条路径覆盖全栈、训练、推理、编译与生成模型。点击任一站点直接跳到对应领域。</p>
+        <p>{{ site.data.atlas.paths | size }} 条结构化路线，覆盖全栈、训练、推理、编译与生成模型。点击任一站点直达对应知识域详情。</p>
       </div>
       <div class="paths" id="paths"></div>
     </section>
-  </main>
+  </div>
 
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
-  <aside class="drawer" id="drawer" aria-hidden="true">
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="知识图谱详情" aria-hidden="true">
     <div class="drawer-head">
-      <button class="icon-btn" id="drawerBack" title="返回" hidden>←</button>
-      <button class="icon-btn" id="drawerClose" title="关闭">✕</button>
+      <button type="button" class="icon-btn" id="drawerBack" title="返回上一级" aria-label="返回上一级" hidden>←</button>
+      <button type="button" class="icon-btn" id="drawerClose" title="关闭 (Esc)" aria-label="关闭">✕</button>
       <span class="drawer-crumb" id="drawerCrumb"></span>
     </div>
     <div class="drawer-body" id="drawerBody"></div>
@@ -154,10 +180,9 @@ home_atlas: true
   <section class="section post-section" id="latest-section">
     <div class="sec-head">
       <div>
-        <div class="sec-kicker">{% if is_first_page %}04 · Latest Posts{% else %}Archive · Page {{ paginator.page }}{% endif %}</div>
-        <h2>{% if is_first_page %}最新文章{% else %}文章列表{% endif %}</h2>
+        <h2>{% if is_first_page %}最新文章{% else %}文章列表 · 第 {{ paginator.page }} 页{% endif %}</h2>
       </div>
-      <p>共 <b>{{ site.posts | size }}</b> 篇文章，按发布时间倒序。全部文章见 <a href="/archives/">归档</a>，也可按 <a href="/categories/">分类</a> / <a href="/tags/">标签</a> 浏览。</p>
+      <p>共 <b>{{ site.posts | size }}</b> 篇文章，按发布时间倒序。查看完整结构请移步 <a href="/posts/?tab=cats">目录树</a>、<a href="/posts/?tab=tags">标签</a> 或 <a href="/posts/?tab=archives">时间归档</a>。</p>
     </div>
 
     <div class="post-grid">
@@ -178,23 +203,26 @@ home_atlas: true
         {% endfor %}
         {% if ex_line != "" %}{% assign post_ex = ex_line | truncate: 140 %}{% endif %}
       {% endif %}
+      {%- assign p_chars = post.content | strip_html | strip_newlines | replace: ' ', '' | size -%}
+      {%- assign p_mins = p_chars | divided_by: 380 -%}{%- if p_mins < 1 -%}{%- assign p_mins = 1 -%}{%- endif -%}
       <article class="lp-card">
         <div class="lp-meta">
           <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time>
-          {% if post.categories %}<span>{{ post.categories | join: " / " }}</span>{% endif %}
+          {% if post.categories %}<span class="lp-cat">{{ post.categories | join: " / " }}</span>{% endif %}
+          <span class="lp-read">{{ p_mins }} 分钟</span>
         </div>
         <h3><a href="{{ post.url }}">{{ post.title }}</a></h3>
-        <p>{{ post_ex | truncate: 120 }}</p>
+        <p>{{ post_ex | truncate: 124 }}</p>
         <div class="lp-foot">
-          <span class="lp-tags">{% for tag in post.tags limit: 4 %}<a href="/tags/?tag={{ tag | url_encode }}">#{{ tag }}</a>{% endfor %}</span>
-          <a class="lp-more" href="{{ post.url }}">阅读全文 →</a>
+          <span class="lp-tags">{% for tag in post.tags limit: 3 %}<a href="/posts/?tag={{ tag | url_encode }}">#{{ tag }}</a>{% endfor %}</span>
+          <a class="lp-more" href="{{ post.url }}">阅读 →</a>
         </div>
       </article>
       {% endfor %}
     </div>
 
     {% if paginator.total_pages > 1 %}
-    <nav class="pagination">
+    <nav class="pagination" aria-label="文章分页">
       {% if paginator.previous_page %}
       <a class="page-btn" href="{{ paginator.previous_page_path | relative_url }}">← 上一页</a>
       {% else %}
@@ -209,13 +237,8 @@ home_atlas: true
     </nav>
     {% endif %}
 
-    <p class="sidebar-note">
-      <a href="/archives/">全部归档</a>
-      <a href="/categories/">分类</a>
-      <a href="/tags/">标签</a>
-      <a href="/about/">关于本站</a>
-      <a href="https://github.com/lrypcy" target="_blank" rel="noopener">GitHub @lrypcy</a>
-      {% unless is_first_page %}<a href="/">← 回到知识全景</a>{% endunless %}
-    </p>
+    {% unless is_first_page %}
+    <p class="sidebar-note"><a href="/">← 回到 AI Infra 知识全景</a></p>
+    {% endunless %}
   </section>
 </div>

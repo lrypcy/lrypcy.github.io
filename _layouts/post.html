@@ -1,27 +1,95 @@
 ---
 layout: default
 ---
-<article class="post post-type-normal" itemscope itemtype="http://schema.org/Article">
+{%- assign stripped_body = content | strip_html | strip_newlines | replace: ' ', '' -%}
+{%- assign char_count = stripped_body | size -%}
+{%- assign read_mins = char_count | divided_by: 380 -%}
+{%- if read_mins < 1 -%}{%- assign read_mins = 1 -%}{%- endif -%}
+
+{%- assign cur_path = page.relative_path | default: page.path -%}
+{%- assign matched_series = nil -%}
+{%- for s in site.data.knowledge_graph.series -%}
+  {%- if matched_series == nil -%}
+    {%- assign hit = false -%}
+    {%- for pre in s.prefixes -%}{%- if cur_path contains pre -%}{%- assign hit = true -%}{%- endif -%}{%- endfor -%}
+    {%- if hit and s.exclude -%}{%- for ex in s.exclude -%}{%- if cur_path contains ex -%}{%- assign hit = false -%}{%- endif -%}{%- endfor -%}{%- endif -%}
+    {%- if hit -%}{%- assign matched_series = s -%}{%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+
+<article class="post post-type-normal" itemscope itemtype="http://schema.org/Article" data-read-mins="{{ read_mins }}">
   <div class="post-block">
     <header class="post-header">
+      <div class="post-eyebrow-row">
+        <nav class="post-breadcrumb" aria-label="文章路径">
+          <a href="/posts/">文章</a>
+          {% if page.categories %}
+            <span class="crumb-sep" aria-hidden="true">/</span>
+            {% for cat in page.categories %}<a class="post-cat-pill" href="/posts/?cat={{ cat | url_encode }}">{{ cat }}</a>{% endfor %}
+          {% endif %}
+        </nav>
+        <div class="post-reading-stats">
+          <time itemprop="dateCreated" datetime="{{ page.date | date_to_xmlschema }}" content="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: "%Y-%m-%d" }}</time>
+          <span class="meta-dot" aria-hidden="true">·</span>
+          <span>约 {{ char_count | divided_by: 100 | times: 100 }} 字</span>
+          <span class="meta-dot" aria-hidden="true">·</span>
+          <span>预计 {{ read_mins }} 分钟</span>
+        </div>
+      </div>
+
       <h1 class="post-title" itemprop="name headline">{{ page.title }}</h1>
+
+      {% if page.tags and page.tags.size > 0 %}
       <div class="post-meta">
-        <span class="post-time">
-          <time itemprop="dateCreated" datetime="{{ page.date | date_to_xmlschema }}" content="{{ page.date | date: "%Y-%m-%d" }}">{{ page.date | date: "%Y-%m-%d" }}</time>
-        </span>
-        {% if page.categories %}
-        <span class="post-category">
-          <span class="post-meta-divider">|</span>
-          {% assign cats = page.categories %}
-          {% for cat in cats %}<a href="/posts/?cat={{ cat | url_encode }}">{{ cat }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}
-        </span>
-        {% endif %}
-        {% if page.tags %}
         <span class="post-tags">
           {% for tag in page.tags %}<a href="/posts/?tag={{ tag | url_encode }}">#{{ tag }}</a>{% endfor %}
         </span>
-        {% endif %}
       </div>
+      {% endif %}
+
+      {% if matched_series %}
+      {%- capture series_list -%}
+        {%- for p in site.posts -%}
+          {%- assign pp = p.relative_path | default: p.path -%}
+          {%- assign shit = false -%}
+          {%- for pre in matched_series.prefixes -%}{%- if pp contains pre -%}{%- assign shit = true -%}{%- endif -%}{%- endfor -%}
+          {%- if shit and matched_series.exclude -%}{%- for ex in matched_series.exclude -%}{%- if pp contains ex -%}{%- assign shit = false -%}{%- endif -%}{%- endfor -%}{%- endif -%}
+          {%- if shit -%}{%- assign pdate = p.date | date: "%Y-%m-%d" -%}{% include post-sortkey.html title=p.title date=pdate url=p.url %}||{%- endif -%}
+        {%- endfor -%}
+      {%- endcapture -%}
+      {%- assign series_items = series_list | split: '||' | sort -%}
+      {%- assign series_total = 0 -%}
+      {%- assign series_pos = 0 -%}
+      {%- for it in series_items -%}
+        {%- unless it == '' -%}
+          {%- assign series_total = series_total | plus: 1 -%}
+          {%- assign sf = it | split: '@@' -%}
+          {%- if sf[3] == page.url -%}{%- assign series_pos = series_total -%}{%- endif -%}
+        {%- endunless -%}
+      {%- endfor -%}
+      {% if series_total > 1 %}
+      <details class="series-banner">
+        <summary class="series-banner-head">
+          <span class="series-banner-badge">系列专题</span>
+          <span class="series-banner-name">{{ matched_series.name }}</span>
+          <span class="series-banner-pos">第 {{ series_pos }} / {{ series_total }} 篇</span>
+          <svg class="series-banner-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <ol class="series-banner-list">
+          {% for it in series_items %}{% unless it == '' %}{% assign sf = it | split: '@@' %}
+          <li{% if sf[3] == page.url %} class="is-current"{% endif %}>
+            {% if sf[3] == page.url %}
+              <span aria-current="page">{{ sf[2] }}</span>
+            {% else %}
+              <a href="{{ sf[3] }}">{{ sf[2] }}</a>
+            {% endif %}
+            <time>{{ sf[1] }}</time>
+          </li>
+          {% endunless %}{% endfor %}
+        </ol>
+      </details>
+      {% endif %}
+      {% endif %}
     </header>
 
     <div class="post-body" itemprop="articleBody">
@@ -29,14 +97,7 @@ layout: default
     </div>
 
     <footer class="post-footer">
-      <div class="post-nav">
-        {% comment %}
-          上一篇 / 下一篇的取法，两级：
-          1. front matter 里声明了 prev_title / next_title，就用它（系列阅读顺序）；
-             只写 title 不写 url 时渲染成不可点的静态文字（如「无（系列首篇）」）。
-          2. 没声明才回落到 page.previous / page.next（全站按时间排序的相邻文章）。
-          这样系列内的阅读顺序与站点的时序导航不再各说一套。
-        {% endcomment %}
+      <nav class="post-nav" aria-label="相邻文章导航">
         {% if page.prev_title %}
           {% assign nav_prev_title = page.prev_title %}
           {% assign nav_prev_url = page.prev_url %}
@@ -54,135 +115,275 @@ layout: default
 
         {% if nav_prev_title %}
         <div class="post-nav-prev">
-          {% if nav_prev_url %}<a href="{{ nav_prev_url }}" rel="prev">← {{ nav_prev_title }}</a>{% else %}<span class="post-nav-flat">← {{ nav_prev_title }}</span>{% endif %}
+          {% if nav_prev_url %}
+          <a href="{{ nav_prev_url }}" rel="prev">
+            <span class="post-nav-dir">← 上一篇</span>
+            <span class="post-nav-title">{{ nav_prev_title }}</span>
+          </a>
+          {% else %}
+          <span class="post-nav-flat">
+            <span class="post-nav-dir">← 上一篇</span>
+            <span class="post-nav-title">{{ nav_prev_title }}</span>
+          </span>
+          {% endif %}
         </div>
         {% endif %}
         {% if nav_next_title %}
         <div class="post-nav-next">
-          {% if nav_next_url %}<a href="{{ nav_next_url }}" rel="next">{{ nav_next_title }} →</a>{% else %}<span class="post-nav-flat">{{ nav_next_title }} →</span>{% endif %}
+          {% if nav_next_url %}
+          <a href="{{ nav_next_url }}" rel="next">
+            <span class="post-nav-dir">下一篇 →</span>
+            <span class="post-nav-title">{{ nav_next_title }}</span>
+          </a>
+          {% else %}
+          <span class="post-nav-flat">
+            <span class="post-nav-dir">下一篇 →</span>
+            <span class="post-nav-title">{{ nav_next_title }}</span>
+          </span>
+          {% endif %}
         </div>
         {% endif %}
-      </div>
+      </nav>
     </footer>
   </div>
 </article>
 
-{% comment %} 评论区已挪到 default.html 的右侧 sidebar（仅文章页），此处不再渲染 {% endcomment %}
-
-{% if page.layout == 'post' %}
-<!-- 阅读设置：正文宽度（窄/标准/宽） + 右侧评论区显隐，选择记在 localStorage -->
-<div class="read-ctrl" id="readCtrl" hidden>
+<!-- 精简悬浮阅读控制坞：正文宽度 + 字号 + 专注模式 + 大纲显隐 + 评论抽屉 + 回到顶部 -->
+<div class="read-ctrl" id="readCtrl" hidden role="toolbar" aria-label="阅读设置">
   <div class="read-ctrl-group" role="group" aria-label="正文宽度">
-    <button class="read-ctrl-btn" type="button" data-width="narrow" title="窄幅：正文更窄，适合长时间阅读">窄</button>
+    <button class="read-ctrl-btn" type="button" data-width="narrow" title="窄幅：专著行宽">窄</button>
     <button class="read-ctrl-btn" type="button" data-width="normal" title="标准宽度">标</button>
-    <button class="read-ctrl-btn" type="button" data-width="wide" title="宽幅：表格与代码块能铺开">宽</button>
+    <button class="read-ctrl-btn" type="button" data-width="wide" title="宽幅：展开宽表格与代码">宽</button>
   </div>
-  <button class="read-ctrl-btn read-ctrl-side" type="button" id="sidebarToggle" title="显示 / 隐藏右侧评论区">评论</button>
+
+  <div class="read-ctrl-group read-ctrl-font" role="group" aria-label="字号调节">
+    <button class="read-ctrl-btn" type="button" id="fontDown" title="缩小字号" aria-label="缩小字号">A−</button>
+    <button class="read-ctrl-btn" type="button" id="fontUp" title="放大字号" aria-label="放大字号">A+</button>
+  </div>
+
+  <button class="read-ctrl-btn read-ctrl-pill" type="button" id="focusToggle" title="专注阅读模式 (F)" aria-pressed="false">专注</button>
+  <button class="read-ctrl-btn read-ctrl-pill read-ctrl-side" type="button" id="sidebarToggle" title="显示 / 隐藏右侧大纲">大纲</button>
+  <button class="read-ctrl-btn read-ctrl-pill" type="button" id="commentsDockBtn" title="打开侧滑讨论抽屉">评论</button>
+
+  <button class="read-ctrl-top" type="button" id="backToTop" title="回到顶部" aria-label="回到顶部" hidden>
+    <svg class="top-ring" viewBox="0 0 36 36" aria-hidden="true">
+      <circle class="top-ring-track" cx="18" cy="18" r="15.5"/>
+      <circle class="top-ring-fill" id="topRingFill" cx="18" cy="18" r="15.5"/>
+    </svg>
+    <svg class="top-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 19V5M5 12l7-7 7 7"/>
+    </svg>
+  </button>
 </div>
 
-<script src="/assets/js/toc.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script src="/assets/js/toc.js" defer></script>
 <script>
 (function () {
-  /* 章节目录：与资讯页共用 assets/js/toc.js（宽屏 = 左侧竖排章节线，hover 展开成文字；
-     中屏 = 右侧 sidebar 目录卡；窄屏 = 正文顶部可折叠目录卡）。
-     文章页只收 h2；正文左侧有 rail，不需要 minRoom。 */
+  /* 1. 右侧常驻分级大纲（H2 + H3）与窄屏顶部可折叠目录 */
   function buildToc() {
-    if (!window.pcyToc) { return; }
-    window.pcyToc({ selector: 'h2', minItems: 3 });
+    if (window.pcyToc) {
+      window.pcyToc({ selector: 'h2, h3', minItems: 2 });
+    }
   }
 
-  // 宽表格外包一层横向滚动容器，避免长代码把相邻列挤在一起
-  function wrapTables() {
-    var body = document.querySelector('.post-body');
-    if (!body) return;
-    [].slice.call(body.children).forEach(function (el) {
-      if (el.tagName !== 'TABLE') return;
-      var wrap = document.createElement('div');
-      wrap.className = 'table-scroll';
-      body.insertBefore(wrap, el);
-      wrap.appendChild(el);
-    });
-  }
-
-  // Mermaid：把 ```mermaid 代码块转为图表（跟随系统深浅色）
-  function renderMermaid() {
-    if (!window.mermaid) return;
-    var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    mermaid.initialize({
-      startOnLoad: false,
-      theme: dark ? 'dark' : 'default',
-      securityLevel: 'loose',
-    });
+  /* 2. 按需异步加载 Mermaid（仅当正文存在 ```mermaid 块时请求 CDN，跟随深浅色重绘） */
+  function initMermaid() {
     var blocks = document.querySelectorAll('.post-body pre > code.language-mermaid');
     if (!blocks.length) return;
+
     var divs = [];
     blocks.forEach(function (code, i) {
       var pre = code.parentElement;
+      var target = pre.closest('.highlight') || pre;
       var div = document.createElement('div');
       div.className = 'mermaid';
       div.id = 'mmd-' + i;
-      div.textContent = code.textContent.trim();
-      // 保留源码：全屏查看时按浅色主题重新渲染，避免深色主题下整屏发黑
-      div.setAttribute('data-mmd-src', code.textContent.trim());
-      pre.parentElement.replaceChild(div, pre);
+      var src = code.textContent.trim();
+      div.textContent = src;
+      div.setAttribute('data-mmd-src', src);
+      target.parentElement.replaceChild(div, target);
       divs.push(div);
     });
-    // 渲染完成后把「全屏 / 缩放」挂到新生成的图上
-    var done = function () { if (window.PCYZoom) window.PCYZoom.attach(document); };
-    try {
-      var p = mermaid.run({ nodes: divs });
-      if (p && p.then) p.then(done, done); else done();
-    } catch (e) { done(); }
+
+    function runMermaid(themeName) {
+      if (!window.mermaid) return;
+      var dark = themeName ? themeName === 'dark' : document.documentElement.getAttribute('data-theme') === 'dark';
+      divs.forEach(function (div) {
+        div.removeAttribute('data-processed');
+        div.textContent = div.getAttribute('data-mmd-src') || '';
+      });
+      window.mermaid.initialize({
+        startOnLoad: false,
+        theme: dark ? 'dark' : 'neutral',
+        securityLevel: 'loose',
+        fontFamily: 'inherit'
+      });
+      var done = function () {
+        if (window.PCYZoom) window.PCYZoom.attach(document);
+      };
+      try {
+        var p = window.mermaid.run({ nodes: divs });
+        if (p && p.then) p.then(done, done); else done();
+      } catch (e) { done(); }
+    }
+
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+    s.async = true;
+    s.onload = function () { runMermaid(); };
+    document.head.appendChild(s);
+
+    window.addEventListener('pcy:theme-change', function (e) {
+      if (window.mermaid) runMermaid(e.detail && e.detail.theme);
+    });
   }
 
-  // 阅读设置：宽度模式 + 右侧评论区显隐
+  /* 3. 阅读控制坞：宽度 / 字号 / 专注模式 / 右栏大纲显隐 / 评论抽屉 / 回到顶部 */
   function initReadCtrl() {
     var ctrl = document.getElementById('readCtrl');
     if (!ctrl) return;
     var KEY = 'pcy-read-pref';
-    var pref = { width: 'normal', sidebar: true };
+    var pref = { width: 'normal', toc: true, focus: false, fontScale: 1 };
     try {
       var saved = JSON.parse(localStorage.getItem(KEY) || '{}');
       if (saved.width) pref.width = saved.width;
-      if (typeof saved.sidebar === 'boolean') pref.sidebar = saved.sidebar;
+      if (typeof saved.toc === 'boolean') pref.toc = saved.toc;
+      if (typeof saved.focus === 'boolean') pref.focus = saved.focus;
+      if (typeof saved.fontScale === 'number') pref.fontScale = saved.fontScale;
     } catch (e) {}
 
     var root = document.documentElement;
+    var focusBtn = document.getElementById('focusToggle');
+    var sideBtn = document.getElementById('sidebarToggle');
+    var downBtn = document.getElementById('fontDown');
+    var upBtn = document.getElementById('fontUp');
+    var commentsDockBtn = document.getElementById('commentsDockBtn');
+
+    if (commentsDockBtn && !document.getElementById('commentsDrawer')) {
+      commentsDockBtn.hidden = true;
+    }
+
     function apply() {
       root.classList.remove('post-narrow', 'post-normal', 'post-wide');
       root.classList.add('post-' + pref.width);
-      root.classList.toggle('hide-sidebar', !pref.sidebar);
+      root.classList.toggle('hide-sidebar', !pref.toc);
+      root.classList.toggle('focus-mode', !!pref.focus);
+      root.style.setProperty('--post-font-scale', String(pref.fontScale));
+
       [].slice.call(ctrl.querySelectorAll('[data-width]')).forEach(function (b) {
-        b.classList.toggle('is-active', b.getAttribute('data-width') === pref.width);
+        var on = b.getAttribute('data-width') === pref.width;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
-      var t = document.getElementById('sidebarToggle');
-      if (t) {
-        t.classList.toggle('is-off', !pref.sidebar);
-        t.textContent = pref.sidebar ? '评论 ✓' : '评论 ✕';
-        t.title = pref.sidebar ? '隐藏右侧评论区' : '显示右侧评论区';
+
+      if (focusBtn) {
+        focusBtn.classList.toggle('is-active', !!pref.focus);
+        focusBtn.setAttribute('aria-pressed', pref.focus ? 'true' : 'false');
       }
+      if (sideBtn) {
+        sideBtn.classList.toggle('is-off', !pref.toc);
+        sideBtn.setAttribute('aria-pressed', pref.toc ? 'true' : 'false');
+        sideBtn.textContent = pref.toc ? '大纲' : '大纲 ✕';
+        sideBtn.title = pref.toc ? '隐藏右侧大纲' : '显示右侧大纲';
+      }
+      if (downBtn) downBtn.disabled = pref.fontScale <= 0.9;
+      if (upBtn) upBtn.disabled = pref.fontScale >= 1.2;
+
       try { localStorage.setItem(KEY, JSON.stringify(pref)); } catch (e) {}
-      if (window.PCYToc && window.PCYToc.reposition) { window.PCYToc.reposition(); }
     }
 
     [].slice.call(ctrl.querySelectorAll('[data-width]')).forEach(function (b) {
       b.addEventListener('click', function () { pref.width = b.getAttribute('data-width'); apply(); });
     });
-    var tg = document.getElementById('sidebarToggle');
-    if (tg) {
-      tg.addEventListener('click', function () { pref.sidebar = !pref.sidebar; apply(); });
+    if (sideBtn) {
+      sideBtn.addEventListener('click', function () {
+        pref.toc = !pref.toc;
+        if (pref.toc && pref.focus) pref.focus = false;
+        apply();
+      });
     }
+    if (focusBtn) {
+      focusBtn.addEventListener('click', function () {
+        pref.focus = !pref.focus;
+        apply();
+        if (window.PCYToast) window.PCYToast.show(pref.focus ? '已进入专注阅读模式' : '已退出专注阅读模式');
+      });
+    }
+    if (commentsDockBtn) {
+      commentsDockBtn.addEventListener('click', function () {
+        if (window.PCYComments && window.PCYComments.open) window.PCYComments.open();
+      });
+    }
+    if (downBtn) {
+      downBtn.addEventListener('click', function () {
+        pref.fontScale = Math.max(0.9, Math.round((pref.fontScale - 0.05) * 100) / 100);
+        apply();
+      });
+    }
+    if (upBtn) {
+      upBtn.addEventListener('click', function () {
+        pref.fontScale = Math.min(1.2, Math.round((pref.fontScale + 0.05) * 100) / 100);
+        apply();
+      });
+    }
+
+    window.PCYRead = {
+      toggleFocus: function () {
+        pref.focus = !pref.focus;
+        apply();
+        return pref.focus;
+      }
+    };
+
+    var topBtn = document.getElementById('backToTop');
+    var ring = document.getElementById('topRingFill');
+    var footer = document.querySelector('.footer');
+    var CIRC = 2 * Math.PI * 15.5;
+    if (ring) {
+      ring.style.strokeDasharray = CIRC + ' ' + CIRC;
+      ring.style.strokeDashoffset = CIRC;
+    }
+    function syncTop() {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      var pct = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      if (topBtn) {
+        topBtn.hidden = window.scrollY < 320;
+        if (ring) ring.style.strokeDashoffset = String(CIRC * (1 - pct));
+      }
+      /* 滚动至页脚时，控制坞自动上抬避让页脚链接 */
+      if (footer) {
+        var baseBottom = window.innerWidth <= 768 ? 12 : 20;
+        var overlap = Math.max(0, window.innerHeight - footer.getBoundingClientRect().top);
+        ctrl.style.bottom = (baseBottom + overlap) + 'px';
+      }
+    }
+    if (topBtn) {
+      topBtn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+    window.addEventListener('scroll', syncTop, { passive: true });
+    window.addEventListener('resize', syncTop, { passive: true });
+    syncTop();
+
     ctrl.hidden = false;
     apply();
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    wrapTables();
     buildToc();
-    renderMermaid();
+    initMermaid();
     initReadCtrl();
+    var sb = document.querySelector('.series-banner');
+    if (sb) {
+      sb.addEventListener('toggle', function () {
+        if (!sb.open) return;
+        var cur = sb.querySelector('.series-banner-list li.is-current');
+        if (cur && cur.scrollIntoView) {
+          requestAnimationFrame(function () { cur.scrollIntoView({ block: 'nearest' }); });
+        }
+      });
+    }
   });
 })();
 </script>
-{% endif %}

@@ -1,79 +1,207 @@
 <!DOCTYPE html>
 <html lang="{{ site.lang | default: 'zh-CN' }}">
+{%- assign share_brand = site.share_title | default: site.title -%}
+{%- if page.home_atlas -%}
+  {%- assign doc_title = share_brand | append: ' · AI Infra 知识全景' -%}
+  {%- assign og_title = doc_title -%}
+{%- elsif page.title -%}
+  {%- assign doc_title = page.title | append: ' | ' | append: share_brand -%}
+  {%- assign og_title = page.title -%}
+{%- else -%}
+  {%- assign doc_title = share_brand -%}
+  {%- assign og_title = share_brand -%}
+{%- endif -%}
+{%- assign meta_desc = page.description | default: page.summary -%}
+{%- if meta_desc == nil or meta_desc == "" -%}
+  {%- if page.layout == 'post' -%}
+    {%- assign raw_ex = page.excerpt | markdownify | strip_html | normalize_whitespace | strip -%}
+    {%- if raw_ex contains "系列导航" or raw_ex contains "TL;DR" -%}
+      {%- assign picked_line = "" -%}
+      {%- assign ex_lines = page.content | markdownify | strip_html | newline_to_br | split: "<br />" -%}
+      {%- for ln in ex_lines -%}
+        {%- assign lt = ln | strip -%}
+        {%- if picked_line == "" and lt.size >= 28 -%}
+          {%- unless lt contains "系列导航" or lt contains "系列 · 第" or lt contains "TL;DR" or lt contains "待写" or lt contains "←" or lt contains "篇 / 共" -%}
+            {%- assign picked_line = lt -%}
+          {%- endunless -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if picked_line != "" -%}{%- assign raw_ex = picked_line -%}{%- endif -%}
+    {%- endif -%}
+    {%- assign meta_desc = raw_ex | replace: '\(', '' | replace: '\)', '' | replace: '\[', '' | replace: '\]', '' | replace: '$$', '' | truncate: 140 -%}
+  {%- endif -%}
+{%- endif -%}
+{%- if meta_desc == nil or meta_desc == "" -%}
+  {%- assign meta_desc = site.about | default: site.description -%}
+{%- endif -%}
+{%- assign canonical_url = page.url | replace: 'index.html', '' | absolute_url -%}
+{%- assign og_img = page.image | default: '/images/touxiang.jpg' | absolute_url -%}
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if page.title %}{{ page.title }} | {% endif %}{{ site.title }}</title>
-  <meta name="description" content="{% if page.description %}{{ page.description }}{% else %}{{ site.description }}{% endif %}">
+  <title>{{ doc_title | escape }}</title>
+  <meta name="description" content="{{ meta_desc | escape }}">
+  <link rel="canonical" href="{{ canonical_url }}">
+  <meta property="og:site_name" content="{{ share_brand | escape }}">
+  <meta property="og:title" content="{{ og_title | escape }}">
+  <meta property="og:description" content="{{ meta_desc | escape }}">
+  <meta property="og:type" content="{% if page.layout == 'post' or page.layout == 'daily' %}article{% else %}website{% endif %}">
+  <meta property="og:url" content="{{ canonical_url }}">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:image" content="{{ og_img }}">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="{{ og_title | escape }}">
+  <meta name="twitter:description" content="{{ meta_desc | escape }}">
+  <meta name="twitter:image" content="{{ og_img }}">
   <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
   <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
-  <link rel="stylesheet" href="/css/main.css">
-  <link rel="stylesheet" href="/assets/css/custom.css">
-  {% if page.home_atlas %}<link rel="stylesheet" href="/assets/css/atlas.css">{% endif %}
+  <link rel="preload" href="/assets/fonts/pcy-brand.woff2" as="font" type="font/woff2" crossorigin>
   <script>
-  /* 阅读偏好（正文宽度 / 右侧评论区显隐）尽早落地到 <html> 上，避免首屏闪烁 */
+  /* 首屏防闪烁：同步落地主题、阅读偏好、字体缩放、专注模式与左栏状态 */
   (function () {
+    var d = document.documentElement;
+    try {
+      var t = localStorage.getItem('pcy-theme');
+      if (t !== 'light' && t !== 'dark') {
+        t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      d.setAttribute('data-theme', t);
+    } catch (e) {}
     try {
       var p = JSON.parse(localStorage.getItem('pcy-read-pref') || '{}');
-      var d = document.documentElement;
       if (p.width) d.classList.add('post-' + p.width);
-      if (p.sidebar === false) d.classList.add('hide-sidebar');
+      if (p.toc === false) d.classList.add('hide-sidebar');
+      if (p.focus === true) d.classList.add('focus-mode');
+      if (p.fontScale && p.fontScale >= 0.9 && p.fontScale <= 1.2) {
+        d.style.setProperty('--post-font-scale', String(p.fontScale));
+      }
+    } catch (e) {}
+    try {
+      var r = JSON.parse(localStorage.getItem('pcy-rail-pref') || '{}');
+      if (r && r.collapsed === true) d.classList.add('rail-off');
     } catch (e) {}
   })();
   </script>
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/custom.css">
+  {% if page.home_atlas %}<link rel="stylesheet" href="/assets/css/atlas.css">{% endif %}
+  <script src="/assets/js/theme.js" defer></script>
   <script src="/assets/js/main.js" defer></script>
-  <script src="/assets/js/rail.js" defer></script>
-  <script src="/assets/js/zoom.js" defer></script>
+  {% unless page.home_atlas or page.no_sidebar or page.layout == 'daily' %}<script src="/assets/js/rail.js" defer></script>{% endunless %}
+  {% if page.layout == 'post' or page.layout == 'daily' or page.layout == 'page' %}<script src="/assets/js/zoom.js" defer></script>{% endif %}
 </head>
 
-<body{% if page.home_atlas %} class="home-atlas-page"{% endif %}>
-  <header class="header">
+{%- assign nav_home = false -%}
+{%- assign nav_posts = false -%}
+{%- assign nav_news = false -%}
+{%- assign nav_about = false -%}
+{%- if page.home_atlas or page.url == '/' or page.url contains '/page' -%}
+  {%- assign nav_home = true -%}
+{%- elsif page.url contains '/news' or page.layout == 'daily' -%}
+  {%- assign nav_news = true -%}
+{%- elsif page.url contains '/about' -%}
+  {%- assign nav_about = true -%}
+{%- elsif page.url contains '/posts' or page.layout == 'post' or page.url contains '/quantization-roadmap' -%}
+  {%- assign nav_posts = true -%}
+{%- endif -%}
+
+{%- assign has_comments = false -%}
+{%- if page.layout == 'post' or page.layout == 'daily' -%}
+  {%- assign giscus_id = site.giscus.category_id | default: "" -%}
+  {%- if page.comments != false and giscus_id != "" and giscus_id != "__GISCUS_CATEGORY_ID__" -%}
+    {%- assign has_comments = true -%}
+  {%- endif -%}
+{%- endif -%}
+
+<body class="{% if page.home_atlas %}home-atlas-page{% endif %}{% if page.layout == 'post' %} page-post-detail{% endif %}{% if page.layout == 'daily' %} page-daily-detail{% endif %}">
+  <a class="skip-link" href="#main-content">跳至正文</a>
+
+  <header class="header" id="siteHeader">
     <div class="header-inner">
-      <a href="/" class="brand">一身骄傲</a>
-      <nav class="site-nav">
+      <a href="/" class="brand" aria-label="{{ site.title }} 首页">{{ site.title }}</a>
+
+      <nav class="site-nav" aria-label="主导航">
         <ul class="menu">
-          <li class="menu-item"><a href="/">首页</a></li>
-          <li class="menu-item"><a href="/posts/">文章</a></li>
-          <li class="menu-item"><a href="/news/">资讯</a></li>
-          <li class="menu-item"><a href="/about/">关于</a></li>
+          <li class="menu-item{% if nav_home %} is-active{% endif %}"><a href="/"{% if nav_home %} aria-current="page"{% endif %}>首页</a></li>
+          <li class="menu-item{% if nav_posts %} is-active{% endif %}"><a href="/posts/"{% if nav_posts %} aria-current="page"{% endif %}>文章</a></li>
+          <li class="menu-item{% if nav_news %} is-active{% endif %}"><a href="/news/"{% if nav_news %} aria-current="page"{% endif %}>资讯</a></li>
+          <li class="menu-item{% if nav_about %} is-active{% endif %}"><a href="/about/"{% if nav_about %} aria-current="page"{% endif %}>关于</a></li>
         </ul>
       </nav>
-      <button class="search-trigger" aria-label="搜索" title="搜索 (Ctrl+K)">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-        </svg>
-        <span class="search-trigger-text">搜索</span>
-        <kbd class="search-trigger-kbd">⌘K</kbd>
-      </button>
+
+      <div class="header-actions">
+        <button class="search-trigger" type="button" aria-label="打开搜索与命令面板" title="搜索与命令 (⌘K)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7.5"/><line x1="20.5" y1="20.5" x2="16.4" y2="16.4"/>
+          </svg>
+          <span class="search-trigger-text">搜索</span>
+          <kbd class="search-trigger-kbd">⌘K</kbd>
+        </button>
+
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题 (T)">
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2.5 12h2.2M19.3 12h2.2M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/>
+          </svg>
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11z"/>
+          </svg>
+        </button>
+      </div>
     </div>
+    {% if page.layout == 'post' or page.layout == 'daily' %}
+    <div class="read-progress" id="readProgress" aria-hidden="true"><span class="read-progress-bar"></span></div>
+    {% endif %}
   </header>
 
-  <main class="layout-grid{% if page.layout == 'post' %} layout-post{% endif %}{% if page.layout == 'daily' %} layout-daily{% endif %}{% if page.home_atlas %} layout-atlas{% endif %}{% if page.no_sidebar %} layout-nosidebar{% endif %}">
+  <main id="main-content" class="layout-grid{% if page.layout == 'post' %} layout-post{% endif %}{% if page.layout == 'daily' %} layout-daily{% endif %}{% if page.home_atlas %} layout-atlas{% endif %}{% if page.no_sidebar %} layout-nosidebar{% endif %}">
     {% unless page.home_atlas or page.no_sidebar or page.layout == 'daily' %}{% include rail.html %}{% endunless %}
 
     <div class="layout-main">
       {{ content }}
+
+      {% if has_comments %}
+      <section class="post-comments-section" id="postCommentsSection" aria-label="文章讨论与评论">
+        <div class="post-comments-head">
+          <h2>讨论与评论</h2>
+          <span class="post-comments-hint">选中正文任意段落可一键「引用评论」 · 数据托管于 GitHub Discussions</span>
+        </div>
+        <div class="post-comments-mount" id="giscusMount">
+          {% include giscus.html %}
+        </div>
+      </section>
+      {% endif %}
     </div>
 
     {% unless page.home_atlas or page.no_sidebar %}
-    <aside class="sidebar">
+    <aside class="sidebar{% if page.layout == 'post' or page.layout == 'daily' %} sidebar-outline-rail{% endif %}" aria-label="{% if page.layout == 'post' or page.layout == 'daily' %}本文大纲{% else %}侧边栏{% endif %}">
       {% if page.layout == 'post' or page.layout == 'daily' %}
-      {%- assign giscus_id = site.giscus.category_id | default: "" -%}
-      {%- if page.comments != false and giscus_id != "" and giscus_id != "__GISCUS_CATEGORY_ID__" -%}
-      <div class="sidebar-section sidebar-comments">
-        <h3 class="sidebar-title">💬 评论</h3>
-        {% include giscus.html %}
-        <p class="sidebar-comments-hint">使用 GitHub 账号登录即可评论，数据存于本仓库 Discussions。</p>
+      <div class="outline-card" id="outlineRail">
+        <div class="outline-head">
+          <span class="outline-title">本文大纲</span>
+          <span class="outline-pct" id="outlinePct">0%</span>
+        </div>
+        <div class="outline-progress-track" aria-hidden="true"><span class="outline-progress-fill" id="outlineBar"></span></div>
+        <nav class="outline-nav" id="outlineNav" aria-label="章节跳转"></nav>
+        <div class="outline-actions">
+          {% if has_comments %}
+          <button type="button" class="outline-action-btn" id="openCommentsDrawer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>讨论与评论</span>
+          </button>
+          {% endif %}
+          <button type="button" class="outline-action-btn" id="outlineScrollTop">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+            <span>回到顶部</span>
+          </button>
+        </div>
       </div>
-      {%- endif -%}
       {% else %}
       <div class="sidebar-section">
         <h3 class="sidebar-title">关于 <a class="sidebar-more" href="/about/">了解我 →</a></h3>
         <p class="sidebar-site-name">{{ site.title }}</p>
         <p class="sidebar-subtitle">{{ site.subtitle }}</p>
-        <p class="sidebar-desc">{{ site.about }}
-        </p>
+        <p class="sidebar-desc">{{ site.about }}</p>
         <p class="sidebar-desc"><a href="https://github.com/lrypcy" target="_blank" rel="noopener" aria-label="GitHub">GitHub: @lrypcy</a></p>
       </div>
 
@@ -82,35 +210,11 @@
         <h3 class="sidebar-title">分类</h3>
         <ul class="sidebar-list">
           {% for category in site.categories %}
-          <li><a href="/posts/?cat={{ category[0] | url_encode }}">{{ category[0] }} ({{ category[1] | size }})</a></li>
+          <li><a href="/posts/?cat={{ category[0] | url_encode }}"><span>{{ category[0] }}</span><span class="sidebar-count">{{ category[1] | size }}</span></a></li>
           {% endfor %}
         </ul>
       </div>
       {% endunless %}
-
-      <div class="sidebar-section">
-        <h3 class="sidebar-title">标签云 <a class="sidebar-more" href="/posts/?tab=tags">查看全部 →</a></h3>
-        {% assign goods = '' | split: ',' %}
-        {% for tag in site.tags %}
-          {% assign nn = tag[1] | size | prepend: '00' | slice: -2, 2 %}
-          {% assign item = nn | append: ':' | append: tag[0] %}
-          {% assign item_arr = item | split: '|' %}
-          {% assign goods = goods | concat: item_arr %}
-        {% endfor %}
-        {% assign goods = goods | sort | reverse %}
-        {% assign colors = "#3b82f6,#6366f1,#8b5cf6,#a855f7,#ec4899,#e11d48,#ea580c,#d97706,#16a34a,#0d9488,#0891b2,#1d4ed8" | split: "," %}
-        <div class="sidebar-tag-cloud">
-          {% for item in goods limit: 24 %}
-            {% assign parts = item | split: ':' %}
-            {% assign tag_name = parts[1] %}
-            {% assign tag_count = parts[0] | plus: 0 %}
-            {% assign color_idx = forloop.index0 | modulo: 12 %}
-            {% assign color = colors[color_idx] %}
-            {% if tag_count > 9 %}{% assign font_pct = 120 %}{% elsif tag_count > 5 %}{% assign font_pct = 110 %}{% elsif tag_count > 2 %}{% assign font_pct = 104 %}{% else %}{% assign font_pct = 100 %}{% endif %}
-            <a class="tag-item" href="/posts/?tag={{ tag_name | url_encode }}" style="font-size: {{ font_pct }}%; color: {{ color }};" title="{{ tag_count }} 篇文章">{{ tag_name }}</a>
-          {% endfor %}
-        </div>
-      </div>
 
       <div class="sidebar-section">
         <h3 class="sidebar-title">最新文章</h3>
@@ -125,38 +229,68 @@
     {% endunless %}
   </main>
 
+  {% if has_comments %}
+  <!-- 侧滑评论抽屉（支持边阅读边划词引用评论，平时不占正文视口） -->
+  <div class="comments-backdrop" id="commentsBackdrop" hidden></div>
+  <aside class="comments-drawer" id="commentsDrawer" role="dialog" aria-modal="true" aria-label="讨论与评论" aria-hidden="true">
+    <div class="comments-drawer-head">
+      <div class="comments-drawer-title">
+        <strong>讨论与评论</strong>
+        <span>GitHub Discussions · 支持 ⌘V 粘贴划词引用</span>
+      </div>
+      <button type="button" class="comments-drawer-close" id="closeCommentsDrawer" aria-label="关闭评论抽屉" title="关闭 (Esc)">✕</button>
+    </div>
+    <div class="comments-drawer-body" id="commentsDrawerBody"></div>
+  </aside>
+  {% endif %}
+
   <footer class="footer">
-    <p>&copy; {{ site.time | date: "%Y" }} {{ site.title }}<span class="footer-visits" id="pcy-visit-total" hidden></span></p>
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-brand">{{ site.title }}</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-copy">&copy; {{ site.time | date: "%Y" }}</span>
+        <span class="footer-visits" id="pcy-visit-total" hidden></span>
+      </div>
+      <nav class="footer-links" aria-label="页脚链接">
+        <a href="/">知识全景</a>
+        <a href="/posts/">文章目录</a>
+        <a href="/news/">AI 日报</a>
+        <a href="/about/">关于</a>
+        <a href="https://github.com/lrypcy" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
   </footer>
 
-  <!-- Search overlay -->
-  <div class="search-overlay" id="searchOverlay">
+  <!-- Command Palette & Search Overlay -->
+  <div class="search-overlay" id="searchOverlay" role="dialog" aria-modal="true" aria-label="全站搜索与快捷命令" hidden>
     <div class="search-panel">
       <div class="search-input-wrap">
-        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7.5"/><line x1="20.5" y1="20.5" x2="16.4" y2="16.4"/>
         </svg>
-        <input class="search-input" id="searchInput" type="text" placeholder="搜索文章标题、内容…" autocomplete="off" />
+        <input class="search-input" id="searchInput" type="search" placeholder="搜索文章、资讯、标签（支持空格多词检索）…" autocomplete="off" spellcheck="false" />
         <kbd class="search-kbd">Esc</kbd>
       </div>
       <div class="search-results" id="searchResults"></div>
       <div class="search-footer">
-        <span>↑↓ 导航</span><span>↵ 打开</span><span>Esc 关闭</span>
+        <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+        <span><kbd>↵</kbd> 打开</span>
+        <span><kbd>Esc</kbd> 关闭</span>
       </div>
     </div>
   </div>
 
-  {% include mathjax.html %}
-  <script src="/assets/js/math-copy.js" defer></script>
-  <script src="/assets/js/search.js" defer></script>
-  {%- comment -%} 选中正文 → 引用到评论区（文章页 / 资讯详情页且评论区存在时加载） {%- endcomment -%}
-  {% if page.layout == 'post' or page.layout == 'daily' %}
-  {% if page.comments != false %}
-  {%- assign quote_giscus_id = site.giscus.category_id | default: "" -%}
-  {%- if quote_giscus_id != "" and quote_giscus_id != "__GISCUS_CATEGORY_ID__" -%}
-  <script src="/assets/js/quote-comment.js" defer></script>
-  {%- endif -%}
+  <script type="application/json" id="pcy-recent-posts">[{% for post in site.posts limit:5 %}{"title":{{ post.title | jsonify }},"url":{{ post.url | jsonify }},"date":"{{ post.date | date: '%Y-%m-%d' }}","cat":{{ post.categories.first | default: "" | jsonify }}}{% unless forloop.last %},{% endunless %}{% endfor %}]</script>
+
+  {%- comment -%} 按需加载 MathJax 与公式复制：仅文章页 / 资讯页 / 显式声明 mathjax 的页面加载 {%- endcomment -%}
+  {% if page.layout == 'post' or page.layout == 'daily' or page.mathjax %}
+    {% include mathjax.html %}
+    <script src="/assets/js/math-copy.js" defer></script>
   {% endif %}
+  <script src="/assets/js/search.js" defer></script>
+  {% if has_comments %}
+  <script src="/assets/js/quote-comment.js" defer></script>
   {% endif %}
   {% if page.home_atlas %}<script src="/assets/js/atlas.js" defer></script>{% endif %}
   {% include analytics.html %}

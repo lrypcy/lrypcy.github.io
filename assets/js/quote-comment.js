@@ -129,6 +129,10 @@
   }
 
   function toastMsg(msg) {
+    if (window.PCYToast) {
+      window.PCYToast.show(msg);
+      return;
+    }
     ensureEls();
     toast.textContent = msg;
     toast.classList.add('is-on');
@@ -136,20 +140,17 @@
     toastTimer = setTimeout(function () { toast.classList.remove('is-on'); }, 3600);
   }
 
-  /* ---- 展开 + 滚动 + 聚焦评论区 ---- */
+  /* ---- 展开侧滑评论抽屉并聚焦评论框（不打断当前阅读位置） ---- */
   function gotoComments() {
-    var box = document.querySelector('.sidebar-comments');
-    if (!box) return;
-    // 评论区被收起时，走「评论」按钮的 click，状态与 localStorage 一起同步
-    if (document.documentElement.classList.contains('hide-sidebar')) {
-      var tg = document.getElementById('sidebarToggle');
-      if (tg) tg.click();
+    if (window.PCYComments && window.PCYComments.open) {
+      window.PCYComments.open();
+      var drawer = document.getElementById('commentsDrawer');
+      if (drawer) focusFrame(drawer, 0);
+      return;
     }
+    var box = document.getElementById('postCommentsSection') || document.querySelector('.sidebar-comments');
+    if (!box) return;
     box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    box.classList.remove('quote-flash');
-    void box.offsetWidth;              // 强制重排，让动画能重复触发
-    box.classList.add('quote-flash');
-    setTimeout(function () { box.classList.remove('quote-flash'); }, 2600);
     focusFrame(box, 0);
   }
 

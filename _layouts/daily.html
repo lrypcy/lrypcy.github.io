@@ -1,54 +1,52 @@
 ---
 layout: default
 ---
-{% comment %}
-  本期分类：front matter 的 cats 是 ASCII key 数组，中文 label 由
-  site.data.daily_categories（唯一事实源）映射而来，顺序即词表顺序。
-  标签的行为与 /news/ 列表里的同名标签**保持一致**：都是「只看该分类的各期」，
-  不做成站内目录（同一个标签在两处指向不同东西会让人踩坑）。
-  正文里的分节标题 <h2 id="cat-<key>"> 由流水线生成，这里不动。
-  data-cat 只给 CSS 上色用，key 必须与词表一致。
-{% endcomment %}
-<div class="post-block page daily-page">
-  <h1 class="post-title">{{ page.title }}</h1>
-  <p class="daily-meta">{{ page.date | date: "%Y-%m-%d" }}</p>
-  {% if page.cats %}
-    {% assign has_cat = false %}
-    {% for c in site.data.daily_categories %}{% if page.cats contains c.key %}{% assign has_cat = true %}{% endif %}{% endfor %}
-    {% if has_cat %}
-  <div class="daily-cats">
-    <span class="daily-cats-label">本期分类</span>
-      {% for c in site.data.daily_categories %}
-        {% if page.cats contains c.key %}
-    <a class="daily-cat" data-cat="{{ c.key }}" href="/news/?cat={{ c.key }}" title="只看「{{ c.label }}」的各期日报">{{ c.label }}</a>
-        {% endif %}
-      {% endfor %}
-  </div>
+{%- assign stripped_body = content | strip_html | strip_newlines | replace: ' ', '' -%}
+{%- assign char_count = stripped_body | size -%}
+{%- assign read_mins = char_count | divided_by: 420 -%}
+{%- if read_mins < 1 -%}{%- assign read_mins = 1 -%}{%- endif -%}
+
+<article class="post-block page daily-page" data-read-mins="{{ read_mins }}">
+  <header class="daily-header">
+    <div class="daily-meta-row">
+      <a class="daily-crumb" href="/news/">AI 日报</a>
+      <span class="meta-dot" aria-hidden="true">·</span>
+      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y-%m-%d" }}</time>
+      <span class="meta-dot" aria-hidden="true">·</span>
+      <span>预计 {{ read_mins }} 分钟</span>
+    </div>
+    <h1 class="post-title">{{ page.title }}</h1>
+    {% if page.cats %}
+      {% assign has_cat = false %}
+      {% for c in site.data.daily_categories %}{% if page.cats contains c.key %}{% assign has_cat = true %}{% endif %}{% endfor %}
+      {% if has_cat %}
+    <div class="daily-cats">
+      <span class="daily-cats-label">本期涵盖</span>
+        {% for c in site.data.daily_categories %}
+          {% if page.cats contains c.key %}
+      <a class="daily-cat" data-cat="{{ c.key }}" href="/news/?cat={{ c.key }}" title="只看「{{ c.label }}」的各期日报">{{ c.label }}</a>
+          {% endif %}
+        {% endfor %}
+    </div>
+      {% endif %}
     {% endif %}
-  {% endif %}
+  </header>
+
   <div class="post-body">
     {{ content }}
   </div>
-  <p class="daily-back"><a href="/news/">← 返回资讯</a></p>
-</div>
 
-<script src="/assets/js/toc.js"></script>
+  <footer class="daily-footer">
+    <a class="daily-back-link" href="/news/">← 返回资讯列表</a>
+  </footer>
+</article>
+
+<script src="/assets/js/toc.js" defer></script>
 <script>
-/* 资讯页章节目录：形式与文章页**完全一致**（同一套 assets/js/toc.js）——
-   贴边竖排章节横线，hover 原位展开成章节名，滚动高亮当前节。
-   h2 = 分类节（流水线写的 <h2 id="cat-<key>">），h3 = 条目，目录按分类分组。
-
-   资讯页刻意**不放左侧 rail**（见 custom.css 的 .layout-grid.layout-daily），
-   所以横线落进正文卡片自己的左内边距（实测 36px）：收起态最宽 = active 横线
-   26px + .side-toc-lines 左内边距 6px + 起点 2px = 34px，正好放进 36px；
-   实测横线右缘 58 / 正文左缘 61，留 3px 不压字（与文章页无 rail 档同几何）。
-   minRoom:96 只作**兜底**：卡片内边距不足 34px 时，要求正文外侧有 96px 留白，
-   否则退回卡片式目录——硬压到正文上就是之前修掉的「正文偏移」。
-   窄屏（<992）仍是右侧栏目录卡 / 手机端正文顶部折叠卡，都是既有组件。 */
 (function () {
   function init() {
     if (window.pcyToc) {
-      window.pcyToc({ selector: 'h2, h3', minItems: 3, grouped: true, minRoom: 96 });
+      window.pcyToc({ selector: 'h2, h3', minItems: 2, grouped: true });
     }
   }
   if (document.readyState === 'loading') {
